@@ -143,6 +143,8 @@ describe("bounded TCP transport", (): void => {
       closedConnection = resolve;
     });
     const { port } = await fakeServer((socket): void => {
+      // Drain any request bytes that arrived before cancellation so the server observes EOF.
+      socket.resume();
       acceptedConnection?.();
       socket.once("close", (): void => {
         closedConnection?.();
