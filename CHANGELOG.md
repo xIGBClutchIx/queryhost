@@ -2,6 +2,14 @@
 
 QueryHost records user-visible package changes in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- Minecraft: Java Edition MOTDs containing 1.21.9+ object components (sprites such as `{"atlas":"minecraft:items","sprite":"..."}` and player heads) or unresolved `score` and `nbt` components no longer fail the status source; those components render as their `fallback` text, or nothing. Affected servers previously lost their favicon and player sample and fell back to the legacy ping.
+- A2S strings that are not valid UTF-8, such as Windows-1251 hostnames and player names on Russian Source servers, decode as Latin-1 instead of failing Info, Player, or Rules as `MALFORMED_RESPONSE`.
+- Unturned reports its Rules `GameVersion` as `server.version` instead of the fixed `1.0.0.0` from A2S Info.
+
 ## [1.12.0] - 2026-10-31
 
 ### Added

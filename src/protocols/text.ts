@@ -42,3 +42,11 @@ export function decodeTruncatedUtf8(bytes: Uint8Array): string | undefined {
 export function decodeUtf8OrLatin1(bytes: Uint8Array): string {
   return decodeStrictUtf8(bytes) ?? LATIN1.decode(bytes);
 }
+
+/**
+ * Decodes UTF-8 like {@link decodeTruncatedUtf8} and falls back to Latin-1 when the bytes are not
+ * valid UTF-8, for engines that send names in a legacy single-byte code page.
+ */
+export function decodeTruncatedUtf8OrLatin1(bytes: Uint8Array): string {
+  return decodeTruncatedUtf8(bytes) ?? LATIN1.decode(bytes);
+}

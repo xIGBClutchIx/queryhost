@@ -172,10 +172,19 @@ describe("A2S Info parsing", (): void => {
       kind: "info",
       info: { name: "x".repeat(61) },
     });
-    expectProtocolFailure(
-      () => parseA2sInfoPacket(sourceInfoPacket({ name: Uint8Array.of(0xe2, 0x82, 0x41) })),
-      "MALFORMED_RESPONSE",
-    );
+    // An invalid sequence before the end is not a cut character, so the name decodes as Latin-1.
+    expect(
+      parseA2sInfoPacket(sourceInfoPacket({ name: Uint8Array.of(0xe2, 0x82, 0x41) })),
+    ).toMatchObject({ kind: "info", info: { name: "\u00e2\u201aA" } });
+  });
+
+  it("decodes a Windows-1251 hostname as Latin-1 instead of failing the response", (): void => {
+    // "Сервер" in Windows-1251, as Russian Source servers configured for that code page send it.
+    const name = Uint8Array.of(0xd1, 0xe5, 0xf0, 0xe2, 0xe5, 0xf0);
+    expect(parseA2sInfoPacket(sourceInfoPacket({ name }))).toMatchObject({
+      kind: "info",
+      info: { name: "\u00d1\u00e5\u00f0\u00e2\u00e5\u00f0" },
+    });
   });
 
   it("parses SourceTV and legacy macOS environment fields", async (): Promise<void> => {
@@ -291,13 +300,8 @@ describe("A2S Info parsing", (): void => {
     }
   });
 
-  it("rejects invalid UTF-8 and unterminated strings", async (): Promise<void> => {
+  it("rejects unterminated strings", async (): Promise<void> => {
     const captured = await readHexFixture("source-captured-redacted.hex");
-    const invalidUtf8 = Uint8Array.from(captured);
-    invalidUtf8[6] = 0xc3;
-    invalidUtf8[7] = 0x28;
-
-    expectProtocolFailure(() => parseA2sInfoPacket(invalidUtf8), "MALFORMED_RESPONSE");
     expectProtocolFailure(() => parseA2sInfoPacket(captured.subarray(0, 12)), "MALFORMED_RESPONSE");
   });
 

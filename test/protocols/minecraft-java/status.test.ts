@@ -236,8 +236,45 @@ describe("Minecraft Java status protocol", (): void => {
     expect(status.motd.html).toContain("color:#123456");
   });
 
+  it("renders sprite, player, score, and nbt components as their fallback or nothing", (): void => {
+    const document = JSON.stringify({
+      version: { name: "1.21.10", protocol: 773 },
+      players: { max: 20, online: 1 },
+      description: {
+        text: "",
+        extra: [
+          { color: "white", atlas: "minecraft:items", sprite: "minecraft:item/totem_of_undying" },
+          { sprite: "minecraft:hud/heart/full_blinking", fallback: "<3" },
+          { player: { name: "Steve" }, hat: true },
+          { score: { name: "*", objective: "kills" } },
+          { nbt: "Name", entity: "@p" },
+          { text: " Survival", color: "gold" },
+        ],
+      },
+    });
+    const status = parseMinecraftStatusResponse(statusPacket(document));
+    expect(status.motd.plain).toBe("<3 Survival");
+    expect(status.motd.html).toContain("&lt;3");
+  });
+
   it.each([
     ["missing version", { players: { max: 1, online: 0 }, description: "Hi" }],
+    [
+      "a non-string fallback",
+      {
+        version: { name: "1", protocol: 1 },
+        players: { max: 1, online: 0 },
+        description: { sprite: "minecraft:item/apple", fallback: 1 },
+      },
+    ],
+    [
+      "a component with no recognized content",
+      {
+        version: { name: "1", protocol: 1 },
+        players: { max: 1, online: 0 },
+        description: { color: "red" },
+      },
+    ],
     [
       "fractional players",
       { version: { name: "1", protocol: 1 }, players: { max: 1.5, online: 0 }, description: "Hi" },

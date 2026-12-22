@@ -174,12 +174,15 @@ describe("A2S Player", (): void => {
       kind: "data",
       value: [{ index: 0, name: "Zo", score: 0, durationSeconds: 1 }],
     });
-    // An invalid byte before the end still fails.
-    expectMalformed(() =>
+    // An invalid byte before the end is a legacy code page, not a cut character: Latin-1.
+    expect(
       parseA2sPlayerPacket(
         join([HEADER, Uint8Array.of(0x44, 1, 0, 0xc3, 0x5a, 0), int32(0), float32(1)]),
       ),
-    );
+    ).toEqual({
+      kind: "data",
+      value: [{ index: 0, name: "\u00c3Z", score: 0, durationSeconds: 1 }],
+    });
   });
 
   it("rejects truncation, trailing bytes, and invalid durations", (): void => {

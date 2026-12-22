@@ -232,6 +232,9 @@ function legacySegments(
   flush();
 }
 
+/** Component content keys that have no plain-text value in a status response. */
+const NON_TEXT_CONTENT_KEYS = ["sprite", "player", "score", "nbt"] as const;
+
 function componentText(object: JsonObject): string {
   for (const key of ["text", "translate", "keybind", "selector"] as const) {
     const value = object[key];
@@ -241,6 +244,19 @@ function componentText(object: JsonObject): string {
       }
       return value;
     }
+  }
+  // Content that only a client can render (object sprites and player heads since 1.21.9) or that
+  // only a server-side resolver fills in (score, nbt) carries no text of its own here. Vanilla
+  // shows `fallback` when it cannot render the content, so that is the text the MOTD keeps.
+  if (NON_TEXT_CONTENT_KEYS.some((key) => object[key] !== undefined)) {
+    const fallback = object["fallback"];
+    if (fallback === undefined) {
+      return "";
+    }
+    if (typeof fallback !== "string") {
+      return failMinecraftJava("MALFORMED_RESPONSE");
+    }
+    return fallback;
   }
   return failMinecraftJava("MALFORMED_RESPONSE");
 }

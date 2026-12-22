@@ -187,15 +187,23 @@ function rulesData(rules: A2sRules | undefined): Partial<UnturnedData> {
   };
 }
 
-/** Queries Unturned and types its server-browser keyword flags and chunked Rules. */
+/**
+ * Queries Unturned, types its server-browser keyword flags and chunked Rules, and reports the
+ * Rules-advertised game build as the server version.
+ */
 export async function queryUnturnedProfile(
   options: A2sProfileOptions,
 ): Promise<SteamA2sProfileResult<UnturnedData>> {
   return querySteamA2sGame(
     { ...options, gameName: GAME_REGISTRY.unturned.name },
-    ({ server, data, keywords, rules }) => ({
-      server,
-      data: { ...data, ...keywordData(keywords), ...rulesData(rules) },
-    }),
+    ({ server, data, keywords, rules }) => {
+      const typed = rulesData(rules);
+      // Unturned's Info version is a fixed `1.0.0.0`; the game build is the `GameVersion` rule.
+      return {
+        server:
+          typed.gameVersion === undefined ? server : { ...server, version: typed.gameVersion },
+        data: { ...data, ...keywordData(keywords), ...typed },
+      };
+    },
   );
 }
