@@ -13,7 +13,6 @@ type A2sFixtureGame =
   | "dont-starve-together"
   | "valheim"
   | "dayz"
-  | "palworld"
   | "project-zomboid"
   | "rust"
   | "seven-days-to-die"

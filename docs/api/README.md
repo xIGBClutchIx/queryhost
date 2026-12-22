@@ -62,8 +62,6 @@
 - [MinecraftPlugin](interfaces/MinecraftPlugin.md)
 - [MinecraftSoftware](interfaces/MinecraftSoftware.md)
 - [MinecraftSrvTarget](interfaces/MinecraftSrvTarget.md)
-- [PalworldData](interfaces/PalworldData.md)
-- [PalworldPlayer](interfaces/PalworldPlayer.md)
 - [ProjectReclaimerData](interfaces/ProjectReclaimerData.md)
 - [ProjectReclaimerMod](interfaces/ProjectReclaimerMod.md)
 - [ProjectReclaimerModMap](interfaces/ProjectReclaimerModMap.md)

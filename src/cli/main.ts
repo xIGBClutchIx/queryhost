@@ -41,7 +41,6 @@ Examples:
   queryhost ark play.example.com 7777
   queryhost arma3 play.example.com 2302
   queryhost redm play.example.com 30120
-  queryhost palworld play.example.com 8211
   queryhost dayz play.example.com 2302
   queryhost valheim play.example.com 2456
   queryhost mc play.example.com 25565

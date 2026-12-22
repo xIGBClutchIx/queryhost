@@ -37,7 +37,6 @@ import type {
   Left4DeadData,
   MinecraftBedrockData,
   MinecraftJavaData,
-  PalworldData,
   ProjectZomboidData,
   RedMData,
   RustData,
@@ -69,7 +68,6 @@ export interface GameDataMap {
   readonly a2s: A2sData;
   readonly "dont-starve-together": DontStarveTogetherData;
   readonly rust: RustData;
-  readonly palworld: PalworldData;
   readonly "project-zomboid": ProjectZomboidData;
   readonly "7-days-to-die": SevenDaysToDieData;
   readonly dayz: DayZData;
@@ -117,7 +115,6 @@ export interface GameRawDataMap {
   readonly a2s: A2sRawData;
   readonly "dont-starve-together": A2sRawData;
   readonly rust: A2sRawData;
-  readonly palworld: A2sRawData;
   readonly "project-zomboid": A2sRawData;
   readonly "7-days-to-die": A2sRawData;
   readonly dayz: DayZRawData;
@@ -168,7 +165,6 @@ export interface GameProtocolMap {
   readonly a2s: "a2s";
   readonly "dont-starve-together": "a2s";
   readonly rust: "a2s";
-  readonly palworld: "a2s";
   readonly "project-zomboid": "a2s";
   readonly "7-days-to-die": "a2s";
   readonly dayz: "a2s";

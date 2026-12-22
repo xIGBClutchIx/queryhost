@@ -60,7 +60,6 @@ import type { MinecraftQueryDependencies } from "../protocols/minecraft-java/que
 import type { MinecraftJavaStatusDependencies } from "../protocols/minecraft-java/status.js";
 import type { CfxQueryDependencies } from "../protocols/cfx/query.js";
 import { queryMinecraftJavaProfile } from "../profiles/minecraft-java.js";
-import { queryPalworldProfile } from "../profiles/palworld.js";
 import { queryMinecraftBedrockProfile } from "../profiles/minecraft-bedrock.js";
 import { queryProjectZomboidProfile } from "../profiles/project-zomboid.js";
 import { queryRustProfile } from "../profiles/rust.js";
@@ -257,7 +256,6 @@ const GAME_PROFILES: GameProfileTable = Object.freeze({
     a2sProfileRunner(queryDontStarveTogetherProfile),
   ),
   rust: createProfileRunner("rust", A2S_SOURCES, a2sProfileRunner(queryRustProfile)),
-  palworld: createProfileRunner("palworld", A2S_SOURCES, a2sProfileRunner(queryPalworldProfile)),
   "project-zomboid": createProfileRunner(
     "project-zomboid",
     A2S_SOURCES,

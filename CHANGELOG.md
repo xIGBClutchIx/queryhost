@@ -4,6 +4,10 @@ QueryHost records user-visible package changes in this file.
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** Palworld (`palworld`, `PalworldData`, `PalworldPlayer`). Current Palworld servers no longer register with Steam or answer A2S, and Pocketpair's only status interface is an authenticated REST API. See "Palworld support boundary" in `docs/Internals.md`.
+
 ### Fixed
 
 - Minecraft: Java Edition MOTDs containing 1.21.9+ object components (sprites such as `{"atlas":"minecraft:items","sprite":"..."}` and player heads) or unresolved `score` and `nbt` components no longer fail the status source; those components render as their `fallback` text, or nothing. Affected servers previously lost their favicon and player sample and fell back to the legacy ping.

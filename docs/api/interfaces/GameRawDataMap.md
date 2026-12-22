@@ -172,12 +172,6 @@ Associates implemented games with their untouched protocol payloads.
 
 ***
 
-### palworld
-
-> `readonly` **palworld**: [`A2sRawData`](A2sRawData.md)
-
-***
-
 ### project-reclaimer
 
 > `readonly` **project-reclaimer**: `never`

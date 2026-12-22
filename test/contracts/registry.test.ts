@@ -29,7 +29,6 @@ describe("game registry", () => {
       "a2s",
       "dont-starve-together",
       "rust",
-      "palworld",
       "project-zomboid",
       "7-days-to-die",
       "dayz",
@@ -155,12 +154,6 @@ describe("game registry", () => {
     });
     expect(getGameDefinition("rust")).toEqual(GAME_REGISTRY.rust);
     expect(getGameDefinition("rust").defaultQueryPort).toBe(28_017);
-    expect(getGameDefinition("palworld")).toMatchObject({
-      defaultPort: 8_211,
-      defaultQueryPort: 27_015,
-      queryPortStrategy: "fixed",
-      capabilities: { summary: "supported", players: "conditional", rules: "conditional" },
-    });
     expect(getGameDefinition("project-zomboid")).toMatchObject({
       defaultPort: 16_261,
       capabilities: { summary: "supported", players: "conditional", mods: "conditional" },
@@ -382,7 +375,7 @@ describe("game registry", () => {
   it("recognizes only registered game IDs", () => {
     expect(isGameId("fivem")).toBe(true);
     expect(isGameId("redm")).toBe(true);
-    expect(isGameId("palworld")).toBe(true);
+    expect(isGameId("palworld")).toBe(false);
     expect(isGameId("valheim")).toBe(true);
     expect(isGameId("counter-strike")).toBe(false);
   });
