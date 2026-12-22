@@ -10,7 +10,7 @@ describe("resolveQueryPort", (): void => {
   it("derives each registry convention", (): void => {
     expect(resolveQueryPort("rust")).toBe(28_017);
     expect(resolveQueryPort("rust", { port: 28_100 })).toBe(28_102);
-    expect(resolveQueryPort("palworld", { port: 8300 })).toBe(27_015);
+    expect(resolveQueryPort("ark-survival-evolved", { port: 7800 })).toBe(27_015);
     expect(resolveQueryPort("dst", { port: 11_000 })).toBe(27_016);
     expect(resolveQueryPort("counter-strike-2", { port: 27_020 })).toBe(27_020);
     expect(resolveQueryPort("minecraft-java")).toBe(25_565);

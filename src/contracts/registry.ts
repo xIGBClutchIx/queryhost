@@ -122,7 +122,6 @@ export const GAME_IDS: readonly [
   "a2s",
   "dont-starve-together",
   "rust",
-  "palworld",
   "project-zomboid",
   "7-days-to-die",
   "dayz",
@@ -167,7 +166,6 @@ export const GAME_IDS: readonly [
   "a2s",
   "dont-starve-together",
   "rust",
-  "palworld",
   "project-zomboid",
   "7-days-to-die",
   "dayz",
@@ -340,24 +338,6 @@ export const GAME_REGISTRY: GameRegistry = freezeRegistry({
     steamAppId: 252_490,
     defaultPort: 28015,
     defaultQueryPort: 28017,
-    capabilities: {
-      summary: "supported",
-      players: "conditional",
-      rules: "conditional",
-      mods: "unsupported",
-      plugins: "unsupported",
-      resources: "unsupported",
-      srv: "unsupported",
-    },
-  },
-  palworld: {
-    id: "palworld",
-    name: "Palworld",
-    protocol: "a2s",
-    steamAppId: 1_623_730,
-    defaultPort: 8211,
-    defaultQueryPort: 27015,
-    queryPortStrategy: "fixed",
     capabilities: {
       summary: "supported",
       players: "conditional",
@@ -641,7 +621,8 @@ export const GAME_REGISTRY: GameRegistry = freezeRegistry({
     defaultPort: 8766,
     defaultQueryPort: 27_016,
     queryPortStrategy: "fixed",
-    capabilities: STEAM_A2S_CAPABILITIES,
+    // The server answers the Rules challenge but never sends Rules.
+    capabilities: Object.freeze({ ...STEAM_A2S_CAPABILITIES, rules: "unsupported" }),
   },
   icarus: {
     id: "icarus",
@@ -726,9 +707,10 @@ export const GAME_REGISTRY: GameRegistry = freezeRegistry({
     id: "enshrouded",
     name: "Enshrouded",
     protocol: "a2s",
-    steamAppId: 1_203_220,
+    steamAppId: 1_203_620,
     defaultPort: 15_637,
-    capabilities: STEAM_A2S_CAPABILITIES,
+    // The server answers the Rules challenge but never sends Rules.
+    capabilities: Object.freeze({ ...STEAM_A2S_CAPABILITIES, rules: "unsupported" }),
   },
   "insurgency-sandstorm": {
     id: "insurgency-sandstorm",
@@ -920,7 +902,7 @@ export interface QueryPortInput {
  * ```ts
  * resolveQueryPort("rust"); // 28017
  * resolveQueryPort("rust", { port: 28_100 }); // 28102
- * resolveQueryPort("palworld", { port: 8_300 }); // 27015 (fixed)
+ * resolveQueryPort("dont-starve-together", { port: 11_000 }); // 27016 (fixed)
  * resolveQueryPort("a2s"); // undefined: generic A2S has no default
  * ```
  */

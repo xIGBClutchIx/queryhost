@@ -174,12 +174,6 @@ Adding a game here forces the registry and callers using exhaustive switches to 
 
 ***
 
-### palworld
-
-> `readonly` **palworld**: [`PalworldData`](PalworldData.md)
-
-***
-
 ### project-reclaimer
 
 > `readonly` **project-reclaimer**: [`ProjectReclaimerData`](ProjectReclaimerData.md)

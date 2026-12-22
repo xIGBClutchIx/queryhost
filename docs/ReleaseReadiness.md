@@ -36,7 +36,6 @@ A new or changed profile is releasable when it has typed public data, explicit r
 | -------------------------------- | -------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Generic A2S                      | A2S Info                   | A2S Player, A2S Rules                                                               | `test/fixtures/a2s`                                        |
 | Rust                             | A2S Info                   | A2S Player, A2S Rules                                                               | `test/fixtures/rust`                                       |
-| Palworld                         | A2S Info                   | A2S Player, A2S Rules                                                               | `test/fixtures/palworld`                                   |
 | Project Zomboid                  | A2S Info                   | A2S Player, A2S Rules                                                               | `test/fixtures/project-zomboid`                            |
 | 7 Days to Die                    | A2S Info                   | A2S Player, A2S Rules                                                               | `test/fixtures/seven-days-to-die`                          |
 | DayZ                             | A2S Info                   | A2S Rules; A2S Player is explicitly unsupported                                     | `test/fixtures/dayz`                                       |

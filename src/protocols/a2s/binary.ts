@@ -1,16 +1,18 @@
 /** Bounds-checked little-endian primitives for A2S packet parsers. */
 
-import { decodeTruncatedUtf8 } from "../text.js";
+import { decodeTruncatedUtf8OrLatin1 } from "../text.js";
 import { failA2s } from "./errors.js";
 
 /**
- * Decodes protocol-owned UTF-8 bytes or fails with the stable A2S malformed response.
+ * Decodes an A2S string without failing the response.
  *
  * Engines cut A2S strings to byte budgets without respecting character boundaries, so one
- * incomplete multi-byte sequence at the very end is dropped; invalid bytes anywhere still fail.
+ * incomplete multi-byte sequence at the very end is dropped. Servers configured with a legacy code
+ * page (Windows-1251 names on Russian Source servers, for example) send bytes that are not UTF-8 at
+ * all; those strings decode as Latin-1 so one hostname or player name cannot fail the whole query.
  */
 export function decodeA2sUtf8(bytes: Uint8Array): string {
-  return decodeTruncatedUtf8(bytes) ?? failA2s("MALFORMED_RESPONSE");
+  return decodeTruncatedUtf8OrLatin1(bytes);
 }
 
 /** Stateful reader that either consumes a concrete value or fails without advancing past input. */
@@ -106,7 +108,7 @@ export class A2sBinaryReader {
     return encoded;
   }
 
-  /** Reads one valid UTF-8, null-terminated string. */
+  /** Reads one null-terminated string, decoded as UTF-8 or else Latin-1. */
   public readString(maximumBytes?: number): string {
     return decodeA2sUtf8(this.readStringBytes(maximumBytes));
   }

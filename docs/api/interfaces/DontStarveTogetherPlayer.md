@@ -10,9 +10,11 @@ One player returned by Don't Starve Together's optional Steam A2S Player source.
 
 ## Properties
 
-### durationSeconds
+### durationSeconds?
 
-> `readonly` **durationSeconds**: `number`
+> `readonly` `optional` **durationSeconds?**: `number`
+
+Seconds connected; omitted when the server reports a negative time, as SourceTV does.
 
 ***
 

@@ -31,7 +31,9 @@ function players(values: readonly A2sPlayer[]): readonly SevenDaysToDiePlayer[] 
         index: player.index,
         name: player.name,
         score: player.score,
-        durationSeconds: player.durationSeconds,
+        ...(player.durationSeconds === undefined
+          ? {}
+          : { durationSeconds: player.durationSeconds }),
       }),
     ),
   );

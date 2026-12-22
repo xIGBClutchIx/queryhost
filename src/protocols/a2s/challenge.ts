@@ -36,7 +36,10 @@ export function encodeA2sChallengeRequest(requestType: number, challenge = -1): 
   return request;
 }
 
-/** Performs a challenge-based A2S source query with at most one retry. */
+/**
+ * Performs a challenge-based A2S source query: the first token is echoed from a new socket, and a
+ * second challenge to that echo is answered once more on the same socket.
+ */
 export async function queryA2sChallengeSource<T>(
   options: A2sQueryOptions,
   requestType: number,
@@ -57,6 +60,7 @@ export async function queryA2sChallengeSource<T>(
     options,
     encodeA2sChallengeRequest(requestType, firstPacket.challenge),
     dependencies,
+    (challenge) => encodeA2sChallengeRequest(requestType, challenge),
   );
   const secondPacket = parse(secondResponse.data);
   if (secondPacket.kind === "challenge") {

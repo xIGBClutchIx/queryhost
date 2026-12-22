@@ -29,7 +29,6 @@ describe("game registry", () => {
       "a2s",
       "dont-starve-together",
       "rust",
-      "palworld",
       "project-zomboid",
       "7-days-to-die",
       "dayz",
@@ -155,12 +154,6 @@ describe("game registry", () => {
     });
     expect(getGameDefinition("rust")).toEqual(GAME_REGISTRY.rust);
     expect(getGameDefinition("rust").defaultQueryPort).toBe(28_017);
-    expect(getGameDefinition("palworld")).toMatchObject({
-      defaultPort: 8_211,
-      defaultQueryPort: 27_015,
-      queryPortStrategy: "fixed",
-      capabilities: { summary: "supported", players: "conditional", rules: "conditional" },
-    });
     expect(getGameDefinition("project-zomboid")).toMatchObject({
       defaultPort: 16_261,
       capabilities: { summary: "supported", players: "conditional", mods: "conditional" },
@@ -287,23 +280,47 @@ describe("game registry", () => {
   });
 
   it.each([
-    ["ark-survival-evolved", "ARK: Survival Evolved", 7777, 27_015, "conditional", "conditional"],
-    ["conan-exiles", "Conan Exiles", 7777, 27_015, "unsupported", "unsupported"],
-    ["killing-floor-2", "Killing Floor 2", 7777, 27_015, "conditional", "unsupported"],
-    ["day-of-dragons", "Day of Dragons", 7777, 27_015, "conditional", "unsupported"],
-    ["soulmask", "Soulmask", 8777, 27_015, "conditional", "unsupported"],
-    ["sons-of-the-forest", "Sons of the Forest", 8766, 27_016, "conditional", "unsupported"],
-    ["icarus", "Icarus", 17_777, 27_015, "conditional", "unsupported"],
-    ["abiotic-factor", "Abiotic Factor", 7777, 27_015, "conditional", "unsupported"],
+    [
+      "ark-survival-evolved",
+      "ARK: Survival Evolved",
+      7777,
+      27_015,
+      "conditional",
+      "conditional",
+      "conditional",
+    ],
+    ["conan-exiles", "Conan Exiles", 7777, 27_015, "unsupported", "unsupported", "conditional"],
+    [
+      "killing-floor-2",
+      "Killing Floor 2",
+      7777,
+      27_015,
+      "conditional",
+      "unsupported",
+      "conditional",
+    ],
+    ["day-of-dragons", "Day of Dragons", 7777, 27_015, "conditional", "unsupported", "conditional"],
+    ["soulmask", "Soulmask", 8777, 27_015, "conditional", "unsupported", "conditional"],
+    [
+      "sons-of-the-forest",
+      "Sons of the Forest",
+      8766,
+      27_016,
+      "conditional",
+      "unsupported",
+      "unsupported",
+    ],
+    ["icarus", "Icarus", 17_777, 27_015, "conditional", "unsupported", "conditional"],
+    ["abiotic-factor", "Abiotic Factor", 7777, 27_015, "conditional", "unsupported", "conditional"],
   ] as const)(
     "keeps %s on a fixed Steam query port",
-    (game, name, port, queryPort, players, mods) => {
+    (game, name, port, queryPort, players, mods, rules) => {
       expect(getGameDefinition(game)).toMatchObject({
         name,
         defaultPort: port,
         defaultQueryPort: queryPort,
         queryPortStrategy: "fixed",
-        capabilities: { summary: "supported", players, rules: "conditional", mods },
+        capabilities: { summary: "supported", players, rules, mods },
       });
     },
   );
@@ -330,7 +347,7 @@ describe("game registry", () => {
     ],
     ["the-forest", "The Forest", 27_015, 27_016, "fixed", "conditional", "unsupported"],
     ["unturned", "Unturned", 27_015, undefined, undefined, "conditional", "conditional"],
-    ["enshrouded", "Enshrouded", 15_637, undefined, undefined, "conditional", "unsupported"],
+    ["enshrouded", "Enshrouded", 15_637, undefined, undefined, "unsupported", "unsupported"],
     [
       "insurgency-sandstorm",
       "Insurgency: Sandstorm",
@@ -358,7 +375,7 @@ describe("game registry", () => {
   it("recognizes only registered game IDs", () => {
     expect(isGameId("fivem")).toBe(true);
     expect(isGameId("redm")).toBe(true);
-    expect(isGameId("palworld")).toBe(true);
+    expect(isGameId("palworld")).toBe(false);
     expect(isGameId("valheim")).toBe(true);
     expect(isGameId("counter-strike")).toBe(false);
   });

@@ -103,6 +103,7 @@ describe("unturned game profile", (): void => {
 
     expect(result).toMatchObject({
       ok: true,
+      server: { version: "3.24.5.0" },
       data: {
         gameVersion: "3.24.5.0",
         iconUrl: "https://example.com/icon.png",
@@ -116,6 +117,11 @@ describe("unturned game profile", (): void => {
       },
       rawData: { rules: { GameVersion: "3.24.5.0" } },
     });
+  });
+
+  it("keeps the Info version when Rules carry no game version", async (): Promise<void> => {
+    const result = await unturned(undefined, [["Browser_Desc_Hint", "Hard PvE"]]);
+    expect(result.ok && result.server.version).toBe("1.0.0.0");
   });
 
   it("omits chunked values with a missing chunk or invalid Base64", async (): Promise<void> => {

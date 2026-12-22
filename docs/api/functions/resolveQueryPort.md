@@ -41,6 +41,6 @@ Pure and browser-safe: it reads only [GAME\_REGISTRY](../variables/GAME_REGISTRY
 ```ts
 resolveQueryPort("rust"); // 28017
 resolveQueryPort("rust", { port: 28_100 }); // 28102
-resolveQueryPort("palworld", { port: 8_300 }); // 27015 (fixed)
+resolveQueryPort("dont-starve-together", { port: 11_000 }); // 27016 (fixed)
 resolveQueryPort("a2s"); // undefined: generic A2S has no default
 ```

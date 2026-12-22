@@ -276,22 +276,22 @@ describe("detection probe plan", (): void => {
   it("keeps fixed query ports as candidates for a custom game port", (): void => {
     const pairs = planProbes(9000).map(({ protocol, port }) => `${protocol}@${port}`);
 
-    // Palworld and Don't Starve Together keep 27015 and 27016 whatever their game port.
+    // Fixed Steam query ports (ARK's 27015, Don't Starve Together's 27016) ignore the game port.
     expect(pairs).toContain("a2s@27015");
     expect(pairs).toContain("a2s@27016");
   });
 
   it("reads a custom port as a game port before guessing it is a query port", (): void => {
     const rust = planProbes(29_000).map(({ protocol, port }) => `${protocol}@${port}`);
-    const palworld = planProbes(9000).map(({ protocol, port }) => `${protocol}@${port}`);
+    const custom = planProbes(9000).map(({ protocol, port }) => `${protocol}@${port}`);
 
     // Rust shifts its game port by two; Eco's query port is the game port + 1.
     expect(rust.indexOf("a2s@29002")).toBeLessThan(16);
     expect(rust.indexOf("eco@29001")).toBeLessThan(rust.indexOf("eco@29000"));
     expect(rust.at(-1)).toBe("eco@29000");
-    // Palworld keeps its fixed query port, which the default budget of 9 reaches.
-    expect(palworld.slice(0, 9)).toContain("a2s@27015");
-    expect(palworld.indexOf("project-reclaimer@9000")).toBeLessThan(9);
+    // The shared fixed Steam query port stays within the default budget of 9.
+    expect(custom.slice(0, 9)).toContain("a2s@27015");
+    expect(custom.indexOf("project-reclaimer@9000")).toBeLessThan(9);
   });
 
   it("tries the given port itself with every protocol", (): void => {

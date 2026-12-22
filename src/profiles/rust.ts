@@ -43,7 +43,9 @@ function rustPlayers(players: readonly A2sPlayer[]): readonly RustPlayer[] {
         index: player.index,
         name: player.name,
         score: player.score,
-        durationSeconds: player.durationSeconds,
+        ...(player.durationSeconds === undefined
+          ? {}
+          : { durationSeconds: player.durationSeconds }),
       }),
     ),
   );

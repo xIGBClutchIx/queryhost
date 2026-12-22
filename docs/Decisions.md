@@ -78,11 +78,11 @@ Superseded decisions keep their number and original text so later references sta
 ## Scope decisions
 
 49. **Prove a few protocol families first.** Initial profiles are Rust, Project Zomboid, 7 Days to Die, Minecraft Java, Minecraft Bedrock, and FiveM.
-    - _Completed:_ those families are proven; the registry now has 44 entries: 43 named game profiles plus the generic A2S profile. Decision 7 still governs additions.
+    - _Completed:_ those families are proven; the registry now has 43 entries: 42 named game profiles plus the generic A2S profile. Decision 7 still governs additions.
 50. **Use Satisfactory as a likely post-MVP extension.** Its public lightweight query is appropriate; authenticated administration is not.
     - _Completed:_ Satisfactory is supported through its public lightweight query only.
 51. **Defer credentialed Palworld APIs.** Public A2S support may be considered separately.
-    - _Completed in part:_ Palworld is supported through public A2S only; credentialed APIs remain out of scope.
+    - _Superseded in part:_ public A2S support shipped and was removed in December 2026, after Palworld servers stopped answering Steam queries; credentialed APIs remain out of scope. See Internals.md, "Palworld support boundary".
 52. **Do not build accounts, billing, alerts, persistent monitoring, saved servers, or organization features before demand exists.** Design clean seams, not unused systems.
     - _Updated:_ the browser-only recent-checks list described under decision 39 is a convenience, not saved servers: nothing is stored server-side or tied to an identity. Server-side saved servers remain out of scope.
 53. **Build documentation before the playground.** Establish the shared web design and content system first, then add the interactive query flow to the same repository and service.

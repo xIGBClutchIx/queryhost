@@ -158,8 +158,16 @@ function readBoolean(reader: A2sBinaryReader): boolean {
   return value === 1;
 }
 
+/**
+ * Folds an ASCII letter to lower case. Valve documents lower-case type and environment bytes, but
+ * some engines send upper case: Starbound answers `D` and `W`, and GoldSource-era servers did too.
+ */
+function lowerAscii(value: number): number {
+  return value >= 0x41 && value <= 0x5a ? value + 0x20 : value;
+}
+
 function readServerType(reader: A2sBinaryReader): A2sServerType {
-  const value = reader.readUint8();
+  const value = lowerAscii(reader.readUint8());
   if (value === 0x64) {
     return "dedicated";
   }
@@ -173,7 +181,7 @@ function readServerType(reader: A2sBinaryReader): A2sServerType {
 }
 
 function readEnvironment(reader: A2sBinaryReader): A2sEnvironment {
-  const value = reader.readUint8();
+  const value = lowerAscii(reader.readUint8());
   if (value === 0x6c) {
     return "linux";
   }
@@ -374,8 +382,9 @@ async function exchange(
   options: A2sInfoQueryOptions,
   request: Uint8Array,
   dependencies?: A2sInfoDependencies,
+  rechallenge?: (challenge: number) => Uint8Array,
 ): Promise<{ readonly packet: A2sInfoPacket; readonly rttMs: number }> {
-  const result = await exchangeA2s(options, request, dependencies);
+  const result = await exchangeA2s(options, request, dependencies, rechallenge);
   return { packet: parseA2sInfoResponse(result.data, A2S_MAX_RESPONSE_BYTES), rttMs: result.rttMs };
 }
 
@@ -394,6 +403,7 @@ export async function queryA2sInfo(
     options,
     encodeA2sInfoRequest(firstPacket.challenge),
     dependencies,
+    encodeA2sInfoRequest,
   );
   const secondPacket = secondResponse.packet;
   if (secondPacket.kind === "challenge") {
