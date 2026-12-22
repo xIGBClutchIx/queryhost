@@ -10,9 +10,11 @@ One connection record reported by Valheim's optional A2S Player source.
 
 ## Properties
 
-### durationSeconds
+### durationSeconds?
 
-> `readonly` **durationSeconds**: `number`
+> `readonly` `optional` **durationSeconds?**: `number`
+
+Seconds connected; omitted when the server reports a negative time, as SourceTV does.
 
 ***
 

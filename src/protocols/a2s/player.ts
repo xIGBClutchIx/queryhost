@@ -21,8 +21,11 @@ export interface A2sPlayer {
   readonly index: number;
   readonly name: string;
   readonly score: number;
-  /** Seconds connected, as reported by the server. */
-  readonly durationSeconds: number;
+  /**
+   * Seconds connected, as reported by the server. Omitted when the server reports a negative time:
+   * SourceTV and some bots send -1, which means the time is unknown rather than malformed.
+   */
+  readonly durationSeconds?: number;
 }
 
 /** Parsed A2S Player response before challenge orchestration. */
@@ -74,10 +77,17 @@ export function parseA2sPlayerPacket(packet: Uint8Array): A2sPlayerPacket {
     const name = reader.readString(MAX_PLAYER_NAME_BYTES);
     const score = reader.readInt32();
     const durationSeconds = reader.readFloat32();
-    if (!Number.isFinite(durationSeconds) || durationSeconds < 0) {
+    if (!Number.isFinite(durationSeconds)) {
       return failA2s("MALFORMED_RESPONSE");
     }
-    players.push(Object.freeze({ index, name, score, durationSeconds }));
+    players.push(
+      Object.freeze({
+        index,
+        name,
+        score,
+        ...(durationSeconds < 0 ? {} : { durationSeconds }),
+      }),
+    );
   }
   reader.expectEnd();
   return { kind: "data", value: Object.freeze(players) };

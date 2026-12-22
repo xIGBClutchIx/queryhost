@@ -14,7 +14,8 @@ export interface A2sPlayer {
   readonly index: number;
   readonly name: string;
   readonly score: number;
-  readonly durationSeconds: number;
+  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
+  readonly durationSeconds?: number;
 }
 
 /** Protocol facts exposed by the generic Source or GoldSource A2S profile. */
@@ -52,7 +53,8 @@ export interface DontStarveTogetherPlayer {
   readonly index: number;
   readonly name: string;
   readonly score: number;
-  readonly durationSeconds: number;
+  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
+  readonly durationSeconds?: number;
 }
 
 /** Don't Starve Together shard facts reported through its Steam A2S endpoint. */
@@ -82,7 +84,8 @@ export interface RustPlayer {
   readonly name: string;
   readonly score: number;
   /** Seconds connected, as reported by the server. */
-  readonly durationSeconds: number;
+  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
+  readonly durationSeconds?: number;
 }
 
 /** Rust-specific data collected from A2S sources. */
@@ -98,7 +101,8 @@ export interface PalworldPlayer {
   readonly index: number;
   readonly name: string;
   readonly score: number;
-  readonly durationSeconds: number;
+  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
+  readonly durationSeconds?: number;
 }
 
 /** Palworld-specific data collected from its public Steam query listener. */
@@ -124,7 +128,8 @@ export interface ProjectZomboidPlayer {
   readonly index: number;
   readonly name: string;
   readonly score: number;
-  readonly durationSeconds: number;
+  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
+  readonly durationSeconds?: number;
 }
 
 /** 7 Days to Die-specific data collected from A2S sources. */
@@ -145,7 +150,8 @@ export interface SevenDaysToDiePlayer {
   readonly index: number;
   readonly name: string;
   readonly score: number;
-  readonly durationSeconds: number;
+  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
+  readonly durationSeconds?: number;
 }
 
 /** One DayZ mod decoded from the paged server-browser metadata in A2S Rules. */
@@ -196,7 +202,8 @@ export interface ValheimPlayer {
   /** Valheim's Steam backend commonly returns an empty name for privacy. */
   readonly name: string;
   readonly score: number;
-  readonly durationSeconds: number;
+  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
+  readonly durationSeconds?: number;
 }
 
 /** Valheim-specific data available from its direct Steam-backend A2S endpoint. */
@@ -215,7 +222,8 @@ export interface SteamA2sPlayer {
   /** Some games, such as Counter-Strike 2, commonly leave names empty for privacy. */
   readonly name: string;
   readonly score: number;
-  readonly durationSeconds: number;
+  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
+  readonly durationSeconds?: number;
 }
 
 /** SourceTV relay advertised through a Source-style A2S Info response. */

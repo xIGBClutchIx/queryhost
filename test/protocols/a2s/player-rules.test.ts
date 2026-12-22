@@ -185,13 +185,38 @@ describe("A2S Player", (): void => {
     });
   });
 
+  it("omits the unknown duration SourceTV reports as a negative time", (): void => {
+    // A SourceTV relay listed first with -1, followed by a regular player.
+    expect(
+      parseA2sPlayerPacket(
+        join([
+          HEADER,
+          Uint8Array.of(0x44, 2, 0),
+          string("SourceTV"),
+          int32(0),
+          float32(-1),
+          Uint8Array.of(1),
+          string("A"),
+          int32(3),
+          float32(12),
+        ]),
+      ),
+    ).toEqual({
+      kind: "data",
+      value: [
+        { index: 0, name: "SourceTV", score: 0 },
+        { index: 1, name: "A", score: 3, durationSeconds: 12 },
+      ],
+    });
+  });
+
   it("rejects truncation, trailing bytes, and invalid durations", (): void => {
     const valid = playerResponse();
     expectMalformed(() => parseA2sPlayerPacket(valid.subarray(0, valid.byteLength - 1)));
     expectMalformed(() => parseA2sPlayerPacket(join([valid, Uint8Array.of(0)])));
     expectMalformed(() =>
       parseA2sPlayerPacket(
-        join([HEADER, Uint8Array.of(0x44, 1, 0), string("A"), int32(0), float32(-1)]),
+        join([HEADER, Uint8Array.of(0x44, 1, 0), string("A"), int32(0), float32(Number.NaN)]),
       ),
     );
     expectMalformed(() =>

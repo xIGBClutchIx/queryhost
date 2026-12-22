@@ -641,7 +641,8 @@ export const GAME_REGISTRY: GameRegistry = freezeRegistry({
     defaultPort: 8766,
     defaultQueryPort: 27_016,
     queryPortStrategy: "fixed",
-    capabilities: STEAM_A2S_CAPABILITIES,
+    // The server answers the Rules challenge but never sends Rules.
+    capabilities: Object.freeze({ ...STEAM_A2S_CAPABILITIES, rules: "unsupported" }),
   },
   icarus: {
     id: "icarus",
@@ -726,9 +727,10 @@ export const GAME_REGISTRY: GameRegistry = freezeRegistry({
     id: "enshrouded",
     name: "Enshrouded",
     protocol: "a2s",
-    steamAppId: 1_203_220,
+    steamAppId: 1_203_620,
     defaultPort: 15_637,
-    capabilities: STEAM_A2S_CAPABILITIES,
+    // The server answers the Rules challenge but never sends Rules.
+    capabilities: Object.freeze({ ...STEAM_A2S_CAPABILITIES, rules: "unsupported" }),
   },
   "insurgency-sandstorm": {
     id: "insurgency-sandstorm",

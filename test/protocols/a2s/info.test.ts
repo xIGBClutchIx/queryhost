@@ -178,6 +178,29 @@ describe("A2S Info parsing", (): void => {
     ).toMatchObject({ kind: "info", info: { name: "\u00e2\u201aA" } });
   });
 
+  it("accepts the upper-case server type and environment bytes Starbound sends", (): void => {
+    // Captured from a vanilla Starbound 1.4.4 server: type `D`, environment `W`, App ID 0xfffe.
+    const packet = Uint8Array.from(
+      Buffer.from(
+        "ffffffff4907412053746172626f756e642053657276657200556e6b6e6f776e0073746172626f756e640053746172626f756e6400feff00080044570000312e342e3400800000",
+        "hex",
+      ),
+    );
+    expect(parseA2sInfoPacket(packet)).toMatchObject({
+      kind: "info",
+      info: {
+        name: "A Starbound Server",
+        map: "Unknown",
+        appId: 0xff_fe,
+        maxPlayers: 8,
+        serverType: "dedicated",
+        environment: "windows",
+        version: "1.4.4",
+        port: 0,
+      },
+    });
+  });
+
   it("decodes a Windows-1251 hostname as Latin-1 instead of failing the response", (): void => {
     // "Сервер" in Windows-1251, as Russian Source servers configured for that code page send it.
     const name = Uint8Array.of(0xd1, 0xe5, 0xf0, 0xe2, 0xe5, 0xf0);
@@ -463,7 +486,39 @@ describe("A2S Info exchange", (): void => {
       }),
     ).rejects.toSatisfy(expectProtocolCode("CHALLENGE_LIMIT"));
     scope.close();
-    expect(requests).toBe(2);
+    // Initial request, the echo from a new socket, and one re-echo on that socket.
+    expect(requests).toBe(3);
+  });
+
+  it("re-echoes a challenge tied to the source port on the socket it was issued to", async (): Promise<void> => {
+    const response = await readHexFixture("source-captured-redacted.hex");
+    const sourcePorts: number[] = [];
+    const server = await startFakeUdpServer((socket, request, remote): void => {
+      sourcePorts.push(remote.port);
+      // Each token encodes the client port it was issued to; any other token earns a new one.
+      const echoed = request.byteLength === 29 ? Buffer.from(request).readInt32LE(25) : undefined;
+      if (echoed === remote.port) {
+        send(socket, response, remote.port, remote.address);
+        return;
+      }
+      const challenge = Buffer.from([0xff, 0xff, 0xff, 0xff, 0x41, 0, 0, 0, 0]);
+      challenge.writeInt32LE(remote.port, 5);
+      send(socket, challenge, remote.port, remote.address);
+    });
+    const scope = createExecutionContext({ timeoutMs: 1_000 });
+
+    const result = await queryA2sInfo({
+      scope,
+      target: createTarget(server.port),
+      address: LOOPBACK_ADDRESS,
+    });
+    scope.close();
+
+    expect(result.challenged).toBe(true);
+    expect(result.info.format).toBe("source");
+    expect(sourcePorts).toHaveLength(3);
+    expect(sourcePorts[1]).not.toBe(sourcePorts[0]);
+    expect(sourcePorts[2]).toBe(sourcePorts[1]);
   });
 
   it("reports the answering exchange duration after a challenge", async (): Promise<void> => {

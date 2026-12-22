@@ -627,7 +627,7 @@ expectType<number | undefined>(fivemPlayer.ping);
 
 declare const rustPlayer: RustPlayer;
 expectType<string>(rustPlayer.name);
-expectType<number>(rustPlayer.durationSeconds);
+expectType<number | undefined>(rustPlayer.durationSeconds);
 
 declare const redmPlayer: RedMPlayer;
 expectType<number>(redmPlayer.id);

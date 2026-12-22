@@ -96,6 +96,13 @@ export interface UdpCollectionOptions extends UdpExchangeOptions {
   readonly maxTotalResponseBytes: number;
   /** Protocol-owned completion check; transports do not interpret response contents. */
   readonly isComplete: (datagrams: readonly Uint8Array[]) => boolean;
+  /**
+   * Optional single follow-up for challenge protocols whose token is tied to the client's source
+   * port. Called once with the first complete response; a returned request is sent on the same
+   * socket and its response replaces the first, under the same per-response limits. Returning
+   * `undefined` finishes with the first response.
+   */
+  readonly followUp?: (datagrams: readonly Uint8Array[]) => Uint8Array | undefined;
 }
 
 /** Bounded datagrams and transport measurements returned to a protocol implementation. */
@@ -487,9 +494,10 @@ export function udpCollect(
       finish(new UdpTransportError("CONNECTION_FAILED"));
     });
 
-    const startedMs = dependencies.now();
-    const datagrams: Uint8Array[] = [];
+    let startedMs = dependencies.now();
+    let datagrams: Uint8Array[] = [];
     let totalResponseBytes = 0;
+    let followUpAvailable = options.followUp !== undefined;
     socket.onMessage((message, peer): void => {
       // Validate the peer before interpreting its size so an unrelated sender cannot fail a query.
       if (!peerMatches(peer, options.address, options.target.port)) {
@@ -525,6 +533,42 @@ export function udpCollect(
       } catch {
         finish(new UdpTransportError("MALFORMED_RESPONSE"));
         return;
+      }
+      if (complete && followUpAvailable) {
+        followUpAvailable = false;
+        let next: Uint8Array | undefined;
+        try {
+          next = options.followUp?.(
+            Object.freeze(datagrams.map((datagram) => Uint8Array.from(datagram))),
+          );
+          if (next !== undefined) {
+            validateRequest(next);
+          }
+        } catch (error) {
+          finish(
+            error instanceof UdpTransportError
+              ? error
+              : new UdpTransportError("MALFORMED_RESPONSE"),
+          );
+          return;
+        }
+        if (next !== undefined) {
+          // The follow-up response stands alone: limits apply to it afresh and its timing is the
+          // round trip that answered, matching a separate exchange.
+          datagrams = [];
+          totalResponseBytes = 0;
+          startedMs = dependencies.now();
+          try {
+            socket.send(next, (error): void => {
+              if (error !== undefined) {
+                finish(new UdpTransportError("CONNECTION_FAILED"));
+              }
+            });
+          } catch {
+            finish(new UdpTransportError("CONNECTION_FAILED"));
+          }
+          return;
+        }
       }
       if (complete) {
         finish({

@@ -87,6 +87,8 @@ async function recordPorts(
 
 describe.each(PLAYER_GAMES)("%s game profile", (game, alias, gamePort, queryPort, unreal): void => {
   it("merges Info, Player, and raw Rules from the Steam query port", async (): Promise<void> => {
+    // Sons of the Forest answers the Rules challenge but never sends Rules, so it skips the source.
+    const rulesAnswered = game !== "sons-of-the-forest";
     const result = await queryWithDependencies(
       { game: alias, host: "play.example.com" },
       dependencies(await fixtureA2s("steam-query-port")),
@@ -101,11 +103,13 @@ describe.each(PLAYER_GAMES)("%s game profile", (game, alias, gamePort, queryPort
         ...(unreal ? EXPECTED_SESSION : {}),
         players: EXPECTED_PLAYERS,
       },
-      rawData: { rules: EXPECTED_RULES },
+      ...(rulesAnswered ? { rawData: { rules: EXPECTED_RULES } } : {}),
       sources: [
         { source: "a2s-info", status: "ok", rttMs: 8 },
         { source: "a2s-player", status: "ok", rttMs: 5 },
-        { source: "a2s-rules", status: "ok", rttMs: 6 },
+        rulesAnswered
+          ? { source: "a2s-rules", status: "ok", rttMs: 6 }
+          : { source: "a2s-rules", status: "unsupported" },
       ],
       partial: false,
       warnings: [],

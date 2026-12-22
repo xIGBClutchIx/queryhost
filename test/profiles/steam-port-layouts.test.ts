@@ -56,20 +56,52 @@ describe.each(PORT_LAYOUTS)("%s game profile", (game, alias, customPort, expecte
   });
 });
 
-describe.each(PORT_LAYOUTS)("%s full query", (game): void => {
-  it("merges Player and raw Rules", async (): Promise<void> => {
+describe.each(PORT_LAYOUTS.filter(([game]) => game !== "enshrouded"))(
+  "%s full query",
+  (game): void => {
+    it("merges Player and raw Rules", async (): Promise<void> => {
+      const result = await queryWithDependencies(
+        { game, host: "play.example.com" },
+        dependencies(await fixtureA2s("steam-query-port")),
+      );
+
+      expect(result).toMatchObject({
+        ok: true,
+        game,
+        data: { players: [{ name: "Survivor" }, { name: "" }] },
+        rawData: { rules: { SESSIONFLAGS: "683", ServerPassword_b: "false" } },
+        partial: false,
+      });
+    });
+  },
+);
+
+describe("enshrouded full query", (): void => {
+  it("merges Player and skips Rules, which the server never answers", async (): Promise<void> => {
+    const requested: number[] = [];
+    const base = await fixtureA2s("steam-query-port");
     const result = await queryWithDependencies(
-      { game, host: "play.example.com" },
-      dependencies(await fixtureA2s("steam-query-port")),
+      { game: "enshrouded", host: "play.example.com" },
+      dependencies({
+        collect(options): Promise<UdpCollectionResult> {
+          requested.push(options.request[4] ?? 0);
+          return base.collect(options);
+        },
+      }),
     );
 
     expect(result).toMatchObject({
       ok: true,
-      game,
       data: { players: [{ name: "Survivor" }, { name: "" }] },
-      rawData: { rules: { SESSIONFLAGS: "683", ServerPassword_b: "false" } },
+      sources: [
+        { source: "a2s-info", status: "ok" },
+        { source: "a2s-player", status: "ok" },
+        { source: "a2s-rules", status: "unsupported" },
+      ],
       partial: false,
     });
+    expect(result.ok && "rawData" in result).toBe(false);
+    expect(requested).not.toContain(0x56);
   });
 });
 

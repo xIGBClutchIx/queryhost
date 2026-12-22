@@ -9,6 +9,15 @@ QueryHost records user-visible package changes in this file.
 - Minecraft: Java Edition MOTDs containing 1.21.9+ object components (sprites such as `{"atlas":"minecraft:items","sprite":"..."}` and player heads) or unresolved `score` and `nbt` components no longer fail the status source; those components render as their `fallback` text, or nothing. Affected servers previously lost their favicon and player sample and fell back to the legacy ping.
 - A2S strings that are not valid UTF-8, such as Windows-1251 hostnames and player names on Russian Source servers, decode as Latin-1 instead of failing Info, Player, or Rules as `MALFORMED_RESPONSE`.
 - Unturned reports its Rules `GameVersion` as `server.version` instead of the fixed `1.0.0.0` from A2S Info.
+- Starbound queries no longer fail as `MALFORMED_RESPONSE`: A2S Info server type and environment letters are matched case-insensitively, since Starbound sends `D` and `W`.
+- Servers that tie an A2S challenge to the client's source port (seen on Counter-Strike: Source and Conan Exiles servers) are answered: a second challenge is echoed once more on the socket it was issued to instead of failing.
+- An A2S Player list containing a negative duration (SourceTV reports -1) no longer fails; that player's `durationSeconds` is omitted.
+- Enshrouded's registry `steamAppId` is 1203620, the App ID its servers advertise, so `detect()` identifies Enshrouded servers.
+
+### Changed
+
+- `durationSeconds` is optional on every A2S-derived player type.
+- Enshrouded and Sons of the Forest report Rules as `unsupported` without querying it; their servers answer the Rules challenge but never send Rules.
 
 ## [1.12.0] - 2026-10-31
 
