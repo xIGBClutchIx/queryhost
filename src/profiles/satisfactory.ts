@@ -142,6 +142,18 @@ function warning(report: QuerySource): QueryWarning {
   });
 }
 
+/**
+ * Reports an optional source as soon as it settles, so a sibling that later fails the query or
+ * runs to the deadline cannot overwrite provenance that is already final.
+ */
+function settled<T extends { readonly report: QuerySource }>(
+  options: SatisfactoryProfileOptions,
+  outcome: T,
+): T {
+  options.observer.onSourceCompleted(outcome.report);
+  return Object.freeze(outcome);
+}
+
 async function health(
   options: SatisfactoryProfileOptions,
   address: PinnedAddress,
@@ -153,14 +165,14 @@ async function health(
       { scope: operation, target: options.target, address },
       options.query,
     );
-    return Object.freeze({
+    return settled(options, {
       result,
       report: Object.freeze({ source: "satisfactory-health", status: "ok", rttMs: result.rttMs }),
     });
   } catch (error) {
     if (options.scope.signal.aborted) throw new HttpTransportError(terminationCode(options.scope));
     const stable = error instanceof Error ? error : new Error("Satisfactory health check failed.");
-    return Object.freeze({
+    return settled(options, {
       report: Object.freeze({ source: "satisfactory-health", status: optionalStatus(stable) }),
     });
   } finally {
@@ -181,7 +193,7 @@ async function gameState(
       token,
       options.query,
     );
-    return Object.freeze({
+    return settled(options, {
       result,
       report: Object.freeze({ source: "satisfactory-state", status: "ok", rttMs: result.rttMs }),
     });
@@ -191,7 +203,7 @@ async function gameState(
     // would hide a wrong or revoked token.
     if (error instanceof SatisfactoryProtocolError && error.code === "AUTH_FAILED") throw error;
     const stable = error instanceof Error ? error : new Error("Satisfactory game state failed.");
-    return Object.freeze({
+    return settled(options, {
       report: Object.freeze({ source: "satisfactory-state", status: optionalStatus(stable) }),
     });
   } finally {
@@ -222,13 +234,15 @@ export async function querySatisfactoryProfile(
   if (options.mode === "summary" || primary.result.value.state === "loading") {
     healthReport = Object.freeze({ source: "satisfactory-health", status: "not-requested" });
     stateReport = Object.freeze({ source: "satisfactory-state", status: "not-requested" });
+    options.observer.onSourceCompleted(healthReport);
+    options.observer.onSourceCompleted(stateReport);
   } else {
     const token = options.token;
     const [optional, state] = await Promise.all([
       health(options, primary.address),
       token === undefined
         ? Promise.resolve(
-            Object.freeze({
+            settled(options, {
               report: Object.freeze({
                 source: "satisfactory-state",
                 status: "not-requested",
@@ -242,8 +256,6 @@ export async function querySatisfactoryProfile(
     stateResult = "result" in state ? state.result : undefined;
     stateReport = state.report;
   }
-  options.observer.onSourceCompleted(healthReport);
-  options.observer.onSourceCompleted(stateReport);
   const sources: readonly [QuerySource, QuerySource, QuerySource] = Object.freeze([
     lightweightReport,
     healthReport,

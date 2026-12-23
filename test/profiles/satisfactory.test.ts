@@ -129,8 +129,10 @@ describe("Satisfactory game profile", (): void => {
           code,
           message: new HttpTransportError(code).message,
         });
+        // Without a token the state source settles as not-requested while health is still running.
         expect(completed.mock.calls).toEqual([
           [{ source: "satisfactory-lightweight", status: "ok", rttMs: 7 }],
+          [{ source: "satisfactory-state", status: "not-requested" }],
         ]);
       } finally {
         scope.close();
@@ -342,6 +344,12 @@ describe("Satisfactory game profile", (): void => {
           message: "The Satisfactory server rejected the API token.",
           source: "satisfactory-state",
         },
+      });
+      // Health finished before the token was rejected, so it keeps its own status and RTT.
+      expect(result.sources).toContainEqual({
+        source: "satisfactory-health",
+        status: "ok",
+        rttMs: 13,
       });
       expect(JSON.stringify(result)).not.toContain(TOKEN);
     },
