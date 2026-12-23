@@ -6,7 +6,7 @@
 
 # Type Alias: QueryInput\<G\>
 
-> **QueryInput**\<`G`\> = `object` & [`CanonicalGameId`](CanonicalGameId.md)\<`G`\> *extends* `"a2s"` ? `object` : `object`
+> **QueryInput**\<`G`\> = `object` & [`QueryAuthField`](QueryAuthField.md)\<[`CanonicalGameId`](CanonicalGameId.md)\<`G`\>\> & [`CanonicalGameId`](CanonicalGameId.md)\<`G`\> *extends* `"a2s"` ? `object` : `object`
 
 Input accepted by the public `query()` entry point. Generic A2S requires its query port.
 

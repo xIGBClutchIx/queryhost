@@ -12,6 +12,7 @@ import {
   isGameId,
   isGameInputId,
   listGames,
+  resolveQueryPort,
   SUPPORT_LEVELS,
   type GameProtocol,
 } from "../../src/index.js";
@@ -29,6 +30,7 @@ describe("game registry", () => {
       "a2s",
       "dont-starve-together",
       "rust",
+      "palworld",
       "project-zomboid",
       "7-days-to-die",
       "dayz",
@@ -142,7 +144,16 @@ describe("game registry", () => {
     expect(GAME_REGISTRY["vintage-story"].protocol).toBe("vintage-story");
     expect(GAME_REGISTRY.eco.protocol).toBe("eco");
     expect(GAME_REGISTRY["project-reclaimer"].protocol).toBe("project-reclaimer");
+    expect(GAME_REGISTRY.palworld.protocol).toBe("palworld");
     expect(GAME_REGISTRY["counter-strike-2"].protocol).toBe("a2s");
+  });
+
+  it("marks only Palworld as requiring credentials", () => {
+    const credentialed = GAME_IDS.filter((game) => GAME_REGISTRY[game].auth !== undefined);
+    expect(credentialed).toEqual(["palworld"]);
+    expect(GAME_REGISTRY.palworld.auth).toBe("required");
+    expect(resolveQueryPort("palworld", {})).toBe(8212);
+    expect(resolveQueryPort("palworld", { port: 8300 })).toBe(8212);
   });
 
   it("looks up definitions without losing their game identity", () => {
@@ -380,7 +391,8 @@ describe("game registry", () => {
   it("recognizes only registered game IDs", () => {
     expect(isGameId("fivem")).toBe(true);
     expect(isGameId("redm")).toBe(true);
-    expect(isGameId("palworld")).toBe(false);
+    expect(isGameId("palworld")).toBe(true);
+    expect(isGameId("factorio")).toBe(false);
     expect(isGameId("valheim")).toBe(true);
     expect(isGameId("counter-strike")).toBe(false);
   });

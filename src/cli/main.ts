@@ -2,7 +2,13 @@
 
 import type { DetectInput, DetectResult } from "../contracts/detect.js";
 import type { QueryInput, QueryResult } from "../contracts/query.js";
-import { canonicalGameId, GAME_ALIASES, isGameAlias, listGames } from "../contracts/registry.js";
+import {
+  canonicalGameId,
+  GAME_ALIASES,
+  GAME_REGISTRY,
+  isGameAlias,
+  listGames,
+} from "../contracts/registry.js";
 import { parseQueryArguments } from "./options.js";
 
 /** Exit status for a query or detection that resolved with a failure. */
@@ -32,6 +38,10 @@ Options:
   --list-games           Print every game ID with its name and aliases
   -h, --help             Show this help
 
+Environment:
+  QUERYHOST_PASSWORD     Server password for games that need one (Palworld's admin password).
+                         Read only from the environment, never printed.
+
 Examples:
   queryhost a2s play.example.com 27015
   queryhost auto play.example.com 28015
@@ -47,6 +57,7 @@ Examples:
   queryhost mc play.example.com 25565
   queryhost satisfactory play.example.com 7777
   queryhost vs play.example.com 42420
+  QUERYHOST_PASSWORD=... queryhost palworld play.example.com 8211
   queryhost rust play.example.com --mode summary --compact
   npm run query -- rust play.example.com 28015 --timeout 3000
 
@@ -64,6 +75,11 @@ export interface CliEnvironment {
   readonly signal: AbortSignal;
   readonly query: (input: QueryInput) => Promise<QueryResult>;
   readonly detect: (input: DetectInput) => Promise<DetectResult>;
+  /**
+   * `QUERYHOST_PASSWORD` from the environment, sent as `auth` to games that take credentials.
+   * Never read from arguments, which other local users and shell history can see.
+   */
+  readonly password?: string;
 }
 
 /** One `--list-games` row. */
@@ -127,6 +143,11 @@ export async function runCli(
       game: options.game,
       ...(options.queryPort === undefined ? {} : { queryPort: options.queryPort }),
       ...(options.raw === undefined ? {} : { raw: options.raw }),
+      ...(environment.password === undefined ||
+      environment.password === "" ||
+      GAME_REGISTRY[options.game].auth === undefined
+        ? {}
+        : { auth: { password: environment.password } }),
     };
     const result = await environment.query(input);
     environment.stdout(json(result, options.compact));

@@ -18,6 +18,9 @@ try {
     signal: cancellation.signal,
     query,
     detect,
+    ...(process.env["QUERYHOST_PASSWORD"] === undefined
+      ? {}
+      : { password: process.env["QUERYHOST_PASSWORD"] }),
   });
 } catch {
   process.stderr.write("QueryHost could not complete the command.\n");

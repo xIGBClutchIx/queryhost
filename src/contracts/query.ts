@@ -48,6 +48,7 @@ import type {
   ValheimData,
   EcoData,
   EcoRawData,
+  PalworldData,
   ProjectReclaimerData,
 } from "./games.js";
 import type {
@@ -68,6 +69,7 @@ export interface GameDataMap {
   readonly a2s: A2sData;
   readonly "dont-starve-together": DontStarveTogetherData;
   readonly rust: RustData;
+  readonly palworld: PalworldData;
   readonly "project-zomboid": ProjectZomboidData;
   readonly "7-days-to-die": SevenDaysToDieData;
   readonly dayz: DayZData;
@@ -115,6 +117,7 @@ export interface GameRawDataMap {
   readonly a2s: A2sRawData;
   readonly "dont-starve-together": A2sRawData;
   readonly rust: A2sRawData;
+  readonly palworld: never;
   readonly "project-zomboid": A2sRawData;
   readonly "7-days-to-die": A2sRawData;
   readonly dayz: DayZRawData;
@@ -165,6 +168,7 @@ export interface GameProtocolMap {
   readonly a2s: "a2s";
   readonly "dont-starve-together": "a2s";
   readonly rust: "a2s";
+  readonly palworld: "palworld";
   readonly "project-zomboid": "a2s";
   readonly "7-days-to-die": "a2s";
   readonly dayz: "a2s";
@@ -287,6 +291,36 @@ export type CanonicalGameId<G extends GameInputId> = G extends GameId
     ? GameAliasMap[G]
     : never;
 
+/** A server password, as Palworld's REST API takes it. */
+export interface PasswordAuth {
+  readonly password: string;
+}
+
+/**
+ * Credentials each credentialed game accepts through `auth`. They are sent only to the validated
+ * query destination for that query's fixed, read-only status requests, and never appear in a
+ * result, error, or warning.
+ */
+export interface GameAuthMap {
+  readonly palworld: PasswordAuth;
+}
+
+/** Games whose status interface answers nothing without `auth`. */
+export type RequiredAuthGameId = "palworld";
+
+/** The `auth` field a query for the given canonical game IDs accepts. */
+export type QueryAuthField<C extends GameId> = [C] extends [RequiredAuthGameId]
+  ? {
+      /** Credentials the game's status interface requires. */
+      readonly auth: GameAuthMap[Extract<C, keyof GameAuthMap>];
+    }
+  : [C] extends [Exclude<GameId, keyof GameAuthMap>]
+    ? { readonly auth?: never }
+    : {
+        /** Credentials for games that take them; any other game rejects `auth` as invalid input. */
+        readonly auth?: GameAuthMap[Extract<C, keyof GameAuthMap>];
+      };
+
 /** Input accepted by the public `query()` entry point. Generic A2S requires its query port. */
 export type QueryInput<G extends GameInputId = GameInputId> = {
   readonly game: G;
@@ -308,18 +342,19 @@ export type QueryInput<G extends GameInputId = GameInputId> = {
    * Raw data is diagnostic and its contents are not covered by semantic versioning.
    */
   readonly raw?: boolean;
-} & (CanonicalGameId<G> extends "a2s"
-  ? {
-      /** Actual A2S query destination; generic A2S has no inferred default. */
-      readonly port: number;
-      readonly queryPort?: never;
-    }
-  : {
-      /** Primary game or service port; the profile default is used when omitted. */
-      readonly port?: number;
-      /** Explicit protocol query port, overriding the profile convention derived from `port`. */
-      readonly queryPort?: number;
-    });
+} & QueryAuthField<CanonicalGameId<G>> &
+  (CanonicalGameId<G> extends "a2s"
+    ? {
+        /** Actual A2S query destination; generic A2S has no inferred default. */
+        readonly port: number;
+        readonly queryPort?: never;
+      }
+    : {
+        /** Primary game or service port; the profile default is used when omitted. */
+        readonly port?: number;
+        /** Explicit protocol query port, overriding the profile convention derived from `port`. */
+        readonly queryPort?: number;
+      });
 
 /** Fields present on both successful and failed queries. */
 interface QueryResultBase<G extends GameId> {

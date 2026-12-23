@@ -172,6 +172,12 @@ Associates implemented games with their untouched protocol payloads.
 
 ***
 
+### palworld
+
+> `readonly` **palworld**: `never`
+
+***
+
 ### project-reclaimer
 
 > `readonly` **project-reclaimer**: `never`

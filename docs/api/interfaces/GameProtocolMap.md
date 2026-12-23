@@ -173,6 +173,12 @@ profile is its protocol's shared A2S profile must have exactly that profile's da
 
 ***
 
+### palworld
+
+> `readonly` **palworld**: `"palworld"`
+
+***
+
 ### project-reclaimer
 
 > `readonly` **project-reclaimer**: `"project-reclaimer"`

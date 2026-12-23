@@ -1,0 +1,28 @@
+{
+  "players": [
+    {
+      "name": "Ada",
+      "accountName": "ada_platform",
+      "playerId": "AFAFD830000000000000000000000000",
+      "userId": "steam_76561190000000001",
+      "ip": "198.51.100.7",
+      "ping": 31.5,
+      "location_x": -12345.6,
+      "location_y": 78901.2,
+      "level": 42,
+      "building_count": 119
+    },
+    {
+      "name": "Linus",
+      "accountName": "linus_platform",
+      "playerId": "BFBFD830000000000000000000000000",
+      "userId": "steam_76561190000000002",
+      "ip": "198.51.100.8",
+      "ping": 12,
+      "location_x": 1.5,
+      "location_y": 2.5,
+      "level": 7,
+      "building_count": 0
+    }
+  ]
+}

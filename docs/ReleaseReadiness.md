@@ -53,6 +53,7 @@ A new or changed profile is releasable when it has typed public data, explicit r
 | Vintage Story                    | Direct TCP status          | None                                                                                | `test/fixtures/vintage-story`                              |
 | Eco                              | HTTP `/frontpage`          | None                                                                                | `test/fixtures/eco`                                        |
 | Project Reclaimer                | QUIC server-browser status | None                                                                                | `test/fixtures/project-reclaimer`, `test/fixtures/quic`    |
+| Palworld                         | REST `/v1/api/info` (auth) | REST `/v1/api/metrics`, `/v1/api/players`                                           | `test/fixtures/palworld`                                   |
 
 Add a row with every new profile or profile family.
 

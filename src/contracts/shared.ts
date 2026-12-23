@@ -58,6 +58,9 @@ export const QUERY_SOURCE_NAMES: readonly [
   "vintage-story-query",
   "eco-frontpage",
   "project-reclaimer-status",
+  "palworld-info",
+  "palworld-metrics",
+  "palworld-players",
 ] = Object.freeze([
   "a2s-info",
   "a2s-player",
@@ -79,6 +82,9 @@ export const QUERY_SOURCE_NAMES: readonly [
   "vintage-story-query",
   "eco-frontpage",
   "project-reclaimer-status",
+  "palworld-info",
+  "palworld-metrics",
+  "palworld-players",
 ] as const);
 
 /** Stable identifier for a protocol or discovery source used by a game profile. */
@@ -109,6 +115,9 @@ export const QUERY_SOURCE_LABELS: Readonly<Record<QuerySourceName, string>> = Ob
   "vintage-story-query": "Server query",
   "eco-frontpage": "Front page",
   "project-reclaimer-status": "Server browser",
+  "palworld-info": "Server info",
+  "palworld-metrics": "Metrics",
+  "palworld-players": "Players",
 });
 
 /** Every {@link QuerySourceStatus}, in declaration order. */
@@ -226,6 +235,8 @@ export const QUERY_WARNING_GUIDANCE: Readonly<Record<QueryWarningCode, CodeGuida
 /** Every {@link QueryErrorCode}, in declaration order. */
 export const QUERY_ERROR_CODES: readonly [
   "ABORTED",
+  "AUTH_FAILED",
+  "AUTH_REQUIRED",
   "CONNECTION_FAILED",
   "DNS_FAILED",
   "INTERNAL_ERROR",
@@ -237,6 +248,8 @@ export const QUERY_ERROR_CODES: readonly [
   "WRONG_GAME",
 ] = Object.freeze([
   "ABORTED",
+  "AUTH_FAILED",
+  "AUTH_REQUIRED",
   "CONNECTION_FAILED",
   "DNS_FAILED",
   "INTERNAL_ERROR",
@@ -269,6 +282,14 @@ export const QUERY_ERROR_GUIDANCE: Readonly<Record<QueryErrorCode, CodeGuidance>
     "The caller's signal cancelled the query.",
     "Respect the cancellation; do not retry on the caller's behalf.",
   ),
+  AUTH_FAILED: codeGuidance(
+    "The server rejected the credentials given in auth.",
+    "Check the password or token; do not retry unchanged.",
+  ),
+  AUTH_REQUIRED: codeGuidance(
+    "The game's status interface needs credentials, and auth was not given.",
+    "Pass auth with the server's password or token.",
+  ),
   CONNECTION_FAILED: codeGuidance(
     "The server refused or closed the connection, or answered with an error status.",
     "Retry later; the server may be down or the port closed.",
@@ -282,7 +303,7 @@ export const QUERY_ERROR_GUIDANCE: Readonly<Record<QueryErrorCode, CodeGuidance>
     "Log it outside the result and report it.",
   ),
   INVALID_INPUT: codeGuidance(
-    "The game, host, port, mode, or deadline is not valid.",
+    "The game, host, port, mode, deadline, or auth is not valid.",
     "Correct the request; do not retry unchanged.",
   ),
   MALFORMED_RESPONSE: codeGuidance(

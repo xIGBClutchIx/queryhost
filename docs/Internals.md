@@ -51,6 +51,7 @@ Dependencies point downward. Networking code must not interpret game-specific ru
 - `protocols/minecraft-bedrock/` owns NetherNet HTTP status parsing and RakNet unconnected ping framing, echoed identifiers, strict UTF-8 decoding, and bounded metadata parsing.
 - `protocols/cfx/` owns the shared FXServer fixed endpoint paths, bounded JSON parsing, endpoint schemas, and explicit blocked/not-found response classification.
 - `protocols/satisfactory/` owns Lightweight Query framing and the fixed HTTPS HealthCheck request and response schema.
+- `protocols/palworld/` owns the three fixed read-only REST paths, Basic credential encoding, the 401/403 to `AUTH_FAILED` mapping, and bounded JSON parsing that never reads player IPs, IDs, or positions.
 - `protocols/eco/` owns the fixed `/frontpage` request, bounded JSON parsing of its `Info` schema, and Unity rich-text stripping.
 - `protocols/vintage-story/` owns the direct TCP query packet, frame inspection, strict protobuf-compatible decoding, and stock-server liveness acknowledgement.
 - `protocols/project-reclaimer/` owns the fixed status request, its four-byte length framing, the fixed `reclaimer` TLS server name, and bounded JSON validation of the status answer.
@@ -162,7 +163,7 @@ Connection failure, write failure, early EOF, malformed framing, byte-limit exha
 
 One fixed HTTP exchange connects directly to an address already present in a pinned target. The original normalized hostname is retained only for the HTTP `Host` header and, for HTTPS DNS names, TLS SNI. Protocols provide a fixed path consisting only of safe path segments; caller URLs, authorities, query strings, fragments, and redirect destinations are not accepted.
 
-The transport uses a non-redirecting platform request and returns every valid HTTP status to the protocol. It asks for identity encoding, sets a 16 KiB response-header limit on each request so a host's `--max-http-header-size` cannot widen it, caps both declared and streamed response size at the protocol's limit, rejects mismatched content lengths, and destroys the response and request exactly once on success, failure, timeout, or cancellation. A protocol receives copied bytes, status, RTT, and pinned destination facts; it remains responsible for status and body interpretation.
+The transport uses a non-redirecting platform request and returns every valid HTTP status to the protocol. It asks for identity encoding, sets a 16 KiB response-header limit on each request so a host's `--max-http-header-size` cannot widen it, caps both declared and streamed response size at the protocol's limit, rejects mismatched content lengths, and destroys the response and request exactly once on success, failure, timeout, or cancellation. A protocol receives copied bytes, status, RTT, and pinned destination facts; it remains responsible for status and body interpretation. A protocol may pass one `Authorization` value, `Basic` or `Bearer` followed by 1 to 4,096 visible ASCII characters; anything else, including a line break, fails as `INVALID_INPUT` before a request exists. Because the request never follows redirects, the header reaches only the pinned address.
 
 ## Cfx HTTP profile invariants
 
@@ -281,15 +282,24 @@ QueryHost must not treat UDP silence as reachability, reverse-engineer a gamepla
 
 Factorio can become a registered profile if Wube publishes a stable direct status exchange, or if QueryHost deliberately adds a separately scoped authenticated-management contract. Until then there is no `FactorioData`, registry entry, profile dispatch, CLI ID, fixture, or generated API surface to keep synchronized.
 
-## Palworld support boundary
+## Credential boundary
 
-Palworld was removed after the December 2026 audit, after being supported through public A2S. Current servers no longer offer an unauthenticated status exchange:
+Some games answer status only to a caller with credentials. The `auth` input carries them, typed per game by `GameAuthMap`, and the registry marks those games with `auth: "required"` or `"optional"`. The boundary is narrow on purpose:
 
-- None of roughly 400 servers sampled from Pocketpair's community list, including every v1.1 server, was registered with Steam's master server or answered A2S on UDP 27015 or the game port, from the hosted service or from a home connection. Current Palworld uses its own server list instead of Steam's.
-- Pocketpair's [REST API](https://docs.palworldgame.com/category/rest-api) is off by default (`RESTAPIEnabled`) and uses Basic authentication with the server's admin password. It is an administration surface, out of scope under Decisions 47 and 51.
-- The community server list (`api.palworldgame.com/server/list`) pages through central-service metadata. It cannot look up one address and would exclude private and LAN servers, so it cannot stand in for a live query of the requested server.
+- `validateAuth` accepts exactly the object the game takes (today `{ password }`), with a non-empty string of at most 1,024 characters and no control characters. `auth` on any other game, an extra key, or a wrong type is `INVALID_INPUT`. A missing required credential is `AUTH_REQUIRED`, returned before DNS or any socket.
+- Credentials reach only fixed, read-only status requests to the pinned destination. No profile calls RCON, a command endpoint, or anything that changes server state, and no caller-supplied path exists. The HTTP transport validates the header and never follows a redirect.
+- Credentials never appear in a result, error, warning, or source report: every error message is a fixed string, and tests serialize whole results to check. The CLI reads `QUERYHOST_PASSWORD` from the environment rather than an argument and never prints it.
+- `detect()` never probes a game that requires credentials, since it would have none to send.
 
-QueryHost must not treat UDP silence as reachability, accept administrative credentials through the public query contract, or substitute list data for a live query. Palworld can return if Pocketpair restores an unauthenticated direct status exchange. Until then there is no `PalworldData`, registry entry, profile dispatch, CLI ID, fixture, or generated API surface.
+Decision 47 originally kept credentials out of QueryHost entirely; 2.0 supersedes it in part for these read-only calls. RCON stays out, which is why Factorio remains unsupported.
+
+## Palworld REST profile invariants
+
+Palworld servers stopped registering with Steam and answering A2S in 2026, so the profile reads Pocketpair's [REST API](https://docs.palworldgame.com/category/rest-api) instead, with Basic authentication as the fixed user `admin` and the server's admin password. The password is UTF-8 encoded before Base64, so any password is header-safe. The registry keeps game port 8211 and the REST port 8212 `fixed`, because `RESTAPIPort` is configured independently.
+
+`GET /v1/api/info` is required and races validated addresses. In full mode `GET /v1/api/metrics` and `GET /v1/api/players` run concurrently on the address that answered; summary mode reports them `not-requested`. A 401 or 403 from Info fails with `AUTH_FAILED`; any other non-2xx status is `CONNECTION_FAILED`. Optional failures keep the Info result as partial with source warnings. `server.players` comes from Metrics, so it is omitted when Metrics is skipped or fails. `server.password` is omitted: proving the admin password says nothing about a join password.
+
+Each body is capped (16 KiB for Info and Metrics, 256 KiB and 1,024 rows for Players) and checked against a JSON budget. Absent and `null` keys are omitted; a present key of the wrong type is malformed. Players keeps only `name`, `level`, `ping`, and `building_count`; `ip`, `accountName`, `playerId`, `userId`, and coordinates are never read. The API's announce, kick, ban, save, shutdown, settings, and game-data endpoints are never called. The fixtures are synthetic, built from the documented schema, because no public server exposes the API.
 
 ## Command-line invariants
 
