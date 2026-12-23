@@ -121,4 +121,30 @@ describe("named A2S game identity", (): void => {
       error: { code: "WRONG_GAME", actualGame: "icarus" },
     });
   });
+
+  it.each([
+    ["a zero 64-bit game ID", "arma-reforger", sourceInfoPacket({ appId: 0, gameId: 0n })],
+    ["the 16-bit placeholder 65534", "starbound", sourceInfoPacket({ appId: 0xfffe })],
+  ] as const)("treats %s as unknown", async (_label, game, info): Promise<void> => {
+    const result = await queryWithDependencies(
+      { game, host: "play.example.com", mode: "summary" },
+      dependencies(recording(info).a2s),
+    );
+
+    expect(result).toMatchObject({ ok: true, game });
+  });
+
+  it.each([
+    ["dayz", 1_024_020],
+    ["counter-strike-2", 4_465_480],
+  ] as const)("accepts %s's alternate App ID %i", async (game, appId): Promise<void> => {
+    const result = await queryWithDependencies(
+      { game, host: "play.example.com", mode: "summary" },
+      dependencies(
+        recording(sourceInfoPacket({ appId: appId & 0xffff, gameId: BigInt(appId) })).a2s,
+      ),
+    );
+
+    expect(result).toMatchObject({ ok: true, game });
+  });
 });

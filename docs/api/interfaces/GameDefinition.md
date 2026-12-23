@@ -16,6 +16,15 @@ Static metadata for one supported game profile.
 
 ## Properties
 
+### alternateSteamAppIds?
+
+> `readonly` `optional` **alternateSteamAppIds?**: readonly `number`[]
+
+Other App IDs this game's servers are seen advertising, such as a public test branch. A named
+query accepts them as the same game; `detect()` maps them to this game too.
+
+***
+
 ### capabilities
 
 > `readonly` **capabilities**: `Readonly`\<`Record`\<[`GameCapability`](../type-aliases/GameCapability.md), [`SupportLevel`](../type-aliases/SupportLevel.md)\>\>

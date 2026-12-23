@@ -467,9 +467,8 @@ async function pinnedTarget(
 }
 
 /** Named A2S games confirm the advertised App ID; the generic profile has none to compare. */
-function expectedSteamApp(game: GameId): Pick<A2sProfileOptions, "expectedSteamAppId"> {
-  const steamAppId = GAME_REGISTRY[game].steamAppId;
-  return steamAppId === undefined ? {} : { expectedSteamAppId: steamAppId };
+function expectedSteamApp(game: GameId): Pick<A2sProfileOptions, "expectedSteamGame"> {
+  return GAME_REGISTRY[game].steamAppId === undefined ? {} : { expectedSteamGame: game };
 }
 
 /** Names the one registered game the server's App ID points to, when exactly one matches. */
