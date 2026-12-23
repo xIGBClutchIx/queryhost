@@ -21,7 +21,7 @@ one matches. Omitted when the advertised game is not registered or is ambiguous.
 
 ### code
 
-> `readonly` **code**: `"ABORTED"` \| `"CONNECTION_FAILED"` \| `"DNS_FAILED"` \| `"INTERNAL_ERROR"` \| `"INVALID_INPUT"` \| `"MALFORMED_RESPONSE"` \| `"RESPONSE_TOO_LARGE"` \| `"TARGET_BLOCKED"` \| `"TIMEOUT"` \| `"WRONG_GAME"`
+> `readonly` **code**: `"ABORTED"` \| `"AUTH_FAILED"` \| `"AUTH_REQUIRED"` \| `"CONNECTION_FAILED"` \| `"DNS_FAILED"` \| `"INTERNAL_ERROR"` \| `"INVALID_INPUT"` \| `"MALFORMED_RESPONSE"` \| `"RESPONSE_TOO_LARGE"` \| `"TARGET_BLOCKED"` \| `"TIMEOUT"` \| `"WRONG_GAME"`
 
 ***
 
@@ -33,4 +33,4 @@ one matches. Omitted when the advertised game is not registered or is ambiguous.
 
 ### source?
 
-> `readonly` `optional` **source?**: `"a2s-info"` \| `"a2s-player"` \| `"a2s-rules"` \| `"minecraft-srv"` \| `"minecraft-slp"` \| `"minecraft-legacy-ping"` \| `"minecraft-query"` \| `"minecraft-bedrock-raknet"` \| `"minecraft-bedrock-nethernet"` \| `"fivem-info"` \| `"fivem-dynamic"` \| `"fivem-players"` \| `"redm-info"` \| `"redm-dynamic"` \| `"redm-players"` \| `"satisfactory-lightweight"` \| `"satisfactory-health"` \| `"vintage-story-query"` \| `"eco-frontpage"` \| `"project-reclaimer-status"`
+> `readonly` `optional` **source?**: `"a2s-info"` \| `"a2s-player"` \| `"a2s-rules"` \| `"minecraft-srv"` \| `"minecraft-slp"` \| `"minecraft-legacy-ping"` \| `"minecraft-query"` \| `"minecraft-bedrock-raknet"` \| `"minecraft-bedrock-nethernet"` \| `"fivem-info"` \| `"fivem-dynamic"` \| `"fivem-players"` \| `"redm-info"` \| `"redm-dynamic"` \| `"redm-players"` \| `"satisfactory-lightweight"` \| `"satisfactory-health"` \| `"vintage-story-query"` \| `"eco-frontpage"` \| `"project-reclaimer-status"` \| `"palworld-info"` \| `"palworld-metrics"` \| `"palworld-players"`

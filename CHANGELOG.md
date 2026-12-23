@@ -18,6 +18,8 @@ QueryHost records user-visible package changes in this file.
 
 ### Added
 
+- Password-protected queries. `QueryInput` gains `auth`, typed per game by the new `GameAuthMap` (with `PasswordAuth` and `RequiredAuthGameId`), and `GameDefinition` gains `auth: "required" | "optional"`. Credentials go only to the validated destination for fixed read-only requests and never appear in results, errors, or warnings. New error codes: `AUTH_REQUIRED` (credentials missing, returned before any network work) and `AUTH_FAILED` (the server rejected them). `auth` on a game that takes none is `INVALID_INPUT`. The CLI reads a password from `QUERYHOST_PASSWORD`.
+- Palworld (`palworld`, `PalworldData`, `PalworldPlayer`) is back, through Pocketpair's REST API with the server's admin password on TCP 8212: `/v1/api/info` is required, and `/v1/api/metrics` and `/v1/api/players` are optional sources (`palworld-info`, `palworld-metrics`, `palworld-players`). Player IPs, account IDs, and positions are never returned. `detect()` does not probe it.
 - `GameDefinition.alternateSteamAppIds`: other App IDs a game's servers advertise, accepted by named queries and `detect()`. DayZ lists DayZ Experimental (1024020) and Counter-Strike 2 lists the CS:GO legacy build (4465480).
 
 ## [1.13.0] - 2026-12-22

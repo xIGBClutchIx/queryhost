@@ -58,11 +58,44 @@ describe("query input boundary", (): void => {
     ["a missing host", { game: "rust" }],
     ["a non-AbortSignal signal", { game: "rust", host: "play.example.com", signal: {} }],
     ["a non-boolean raw", { game: "rust", host: "play.example.com", raw: "yes" }],
+    [
+      "auth for a game without credentials",
+      { game: "rust", host: "play.example.com", auth: { password: "x" } },
+    ],
+    ["a non-object auth", { game: "palworld", host: "play.example.com", auth: "secret" }],
+    ["a null auth", { game: "palworld", host: "play.example.com", auth: null }],
+    ["an array auth", { game: "palworld", host: "play.example.com", auth: ["secret"] }],
+    [
+      "a token for a password game",
+      { game: "palworld", host: "play.example.com", auth: { token: "x" } },
+    ],
+    [
+      "an extra auth key",
+      { game: "palworld", host: "play.example.com", auth: { password: "x", user: "root" } },
+    ],
+    ["an empty password", { game: "palworld", host: "play.example.com", auth: { password: "" } }],
+    [
+      "a non-string password",
+      { game: "palworld", host: "play.example.com", auth: { password: 42 } },
+    ],
+    [
+      "a password with a line break",
+      { game: "palworld", host: "play.example.com", auth: { password: "a\nb" } },
+    ],
+    [
+      "an over-long password",
+      { game: "palworld", host: "play.example.com", auth: { password: "a".repeat(1_025) } },
+    ],
   ])("returns INVALID_INPUT for %s", async (_name, input): Promise<void> => {
     const dns = resolver();
     const result = await queryWithDependencies(untyped(input), { resolver: dns, now: () => 0 });
 
-    expect(result).toMatchObject({ ok: false, game: "rust", error: INVALID_INPUT, sources: [] });
+    expect(result).toMatchObject({
+      ok: false,
+      game: input.game,
+      error: INVALID_INPUT,
+      sources: [],
+    });
     expect(dns.resolveAddresses).not.toHaveBeenCalled();
   });
 });

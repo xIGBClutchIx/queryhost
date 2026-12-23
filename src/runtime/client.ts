@@ -99,6 +99,9 @@ import { QuicTransportError } from "../transports/quic.js";
 import { ProjectReclaimerProtocolError } from "../protocols/project-reclaimer/errors.js";
 import type { ProjectReclaimerQueryDependencies } from "../protocols/project-reclaimer/status.js";
 import { queryProjectReclaimerProfile } from "../profiles/project-reclaimer.js";
+import { queryPalworldProfile } from "../profiles/palworld.js";
+import { PalworldProtocolError } from "../protocols/palworld/errors.js";
+import type { PalworldQueryDependencies } from "../protocols/palworld/rest.js";
 
 const DEFAULT_TIMEOUT_MS = 5_000;
 const MAX_TIMEOUT_MS = 30_000;
@@ -106,6 +109,8 @@ const INPUT_ERROR: QueryError = Object.freeze({
   code: "INVALID_INPUT",
   message: "The query input is invalid.",
 });
+/** Longest password or token accepted; real ones are far shorter. */
+const MAX_CREDENTIAL_LENGTH = 1_024;
 
 /** Injectable boundaries used by deterministic end-to-end profile tests. */
 export interface QueryDependencies {
@@ -121,6 +126,7 @@ export interface QueryDependencies {
   readonly vintageStory?: VintageStoryQueryDependencies;
   readonly eco?: EcoQueryDependencies;
   readonly projectReclaimer?: ProjectReclaimerQueryDependencies;
+  readonly palworld?: PalworldQueryDependencies;
   readonly random?: () => number;
   readonly now: () => number;
 }
@@ -342,6 +348,11 @@ const GAME_PROFILES: GameProfileTable = Object.freeze({
     ["project-reclaimer-status"],
     projectReclaimerProfileRunner,
   ),
+  palworld: createProfileRunner(
+    "palworld",
+    ["palworld-info", "palworld-metrics", "palworld-players"],
+    palworldProfileRunner,
+  ),
 });
 
 function sharedA2sRegistration(game: GameId): AnyProfileRegistration {
@@ -431,6 +442,7 @@ function validateInput(input: QueryInput): void {
   ) {
     throw new TypeError("Invalid query input shape.");
   }
+  validateAuth(input);
   if (canonicalGameId(input.game) === "a2s" && input.port === undefined) {
     throw new RangeError("Generic A2S requires a query port.");
   }
@@ -440,6 +452,51 @@ function validateInput(input: QueryInput): void {
   if (input.queryPort !== undefined) {
     validatePort(input.queryPort);
   }
+}
+
+/** A password or token: a non-empty string under the length cap, with no control characters. */
+function isCredential(value: string | number | boolean | object | null | undefined): boolean {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= MAX_CREDENTIAL_LENGTH &&
+    // oxlint-disable-next-line no-control-regex -- control characters are exactly what is refused.
+    !/[\u0000-\u001f\u007f]/u.test(value)
+  );
+}
+
+/**
+ * `auth` must be exactly the credential object the game accepts, and only games with a registry
+ * `auth` accept one. A missing required credential is `AUTH_REQUIRED`, checked separately.
+ */
+function validateAuth(input: QueryInput): void {
+  const auth: QueryInput["auth"] | string | number | boolean | object | null = input.auth;
+  if (auth === undefined) {
+    return;
+  }
+  const definition = GAME_REGISTRY[canonicalGameId(input.game)];
+  if (
+    definition.auth === undefined ||
+    typeof auth !== "object" ||
+    auth === null ||
+    Array.isArray(auth) ||
+    Object.keys(auth).length !== 1 ||
+    !Object.hasOwn(auth, "password")
+  ) {
+    throw new TypeError("Invalid query auth.");
+  }
+  // Untyped callers can put any value here; the declared type only promises the key exists.
+  const field = auth as { readonly password: string | number | boolean | object | null };
+  if (!isCredential(field.password)) {
+    throw new TypeError("Invalid query auth.");
+  }
+}
+
+function authRequiredError(game: GameId): QueryError {
+  return Object.freeze({
+    code: "AUTH_REQUIRED",
+    message: `${GAME_REGISTRY[game].name} needs the server's credentials in auth.`,
+  });
 }
 
 function queryPort(input: QueryInput<GameId>): number {
@@ -593,6 +650,26 @@ async function ecoProfileRunner(options: ProfileRunOptions): Promise<GameProfile
   });
 }
 
+async function palworldProfileRunner(
+  options: ProfileRunOptions,
+): Promise<GameProfileResult<"palworld">> {
+  const auth = options.input.auth;
+  // The public layer fails a missing required credential before any profile runs.
+  if (auth === undefined) {
+    throw new TypeError("Palworld requires auth.");
+  }
+  return queryPalworldProfile({
+    scope: options.scope,
+    target: await pinnedTarget(options.input, options.scope, options.resolver),
+    mode: options.mode,
+    password: auth.password,
+    observer: options.observer,
+    ...(options.dependencies.palworld === undefined
+      ? {}
+      : { query: options.dependencies.palworld }),
+  });
+}
+
 async function projectReclaimerProfileRunner(
   options: ProfileRunOptions,
 ): Promise<GameProfileResult<"project-reclaimer">> {
@@ -688,6 +765,12 @@ function mapQueryError(error: Error, trace: SourceTrace): QueryError | undefined
   }
   if (error instanceof HttpTransportError && trace.started.has("minecraft-bedrock-nethernet")) {
     return { code: error.code, message: error.message, source: "minecraft-bedrock-nethernet" };
+  }
+  if (error instanceof HttpTransportError && trace.started.has("palworld-info")) {
+    return { code: error.code, message: error.message, source: "palworld-info" };
+  }
+  if (error instanceof PalworldProtocolError) {
+    return { code: error.code, message: error.message, source: "palworld-info" };
   }
   if (error instanceof EcoProtocolError) {
     return { code: error.code, message: error.message, source: "eco-frontpage" };
@@ -892,6 +975,16 @@ export async function queryWithDependencies(
     validateInput(normalizedInput);
   } catch {
     return failure(normalizedInput.game, INPUT_ERROR, duration(startedAt, dependencies));
+  }
+  if (
+    GAME_REGISTRY[normalizedInput.game].auth === "required" &&
+    normalizedInput.auth === undefined
+  ) {
+    return failure(
+      normalizedInput.game,
+      authRequiredError(normalizedInput.game),
+      duration(startedAt, dependencies),
+    );
   }
 
   const trace: SourceTrace = {

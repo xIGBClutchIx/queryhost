@@ -15,6 +15,8 @@ const MAX_HTTP_RESPONSE_BYTES = 1_048_576;
  */
 export const MAX_HTTP_HEADER_BYTES = 16_384;
 const FIXED_PATH = /^\/[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*$/u;
+/** `Basic` or `Bearer` credentials of visible ASCII only, so a header can never be split. */
+const AUTHORIZATION = /^(?:Basic|Bearer) [\x21-\x7e]{1,4096}$/u;
 
 /** HTTP failures that map directly into the stable public query contract. */
 export type HttpTransportErrorCode = Extract<
@@ -59,6 +61,8 @@ export interface HttpRequestConfiguration {
   readonly servername?: string;
   readonly body?: Uint8Array;
   readonly contentType?: "application/json";
+  /** `Authorization` header value; never logged or echoed into errors. */
+  readonly authorization?: string;
   readonly rejectUnauthorized: boolean;
 }
 
@@ -101,6 +105,11 @@ export interface FixedHttpExchangeOptions {
   readonly contentType?: "application/json";
   /** HTTPS certificate validation policy selected by the protocol. */
   readonly tlsCertificatePolicy?: "system" | "disabled";
+  /**
+   * `Authorization` header value built by a protocol from the caller's credentials. It goes only
+   * to this pinned address; the exchange never follows a redirect that could carry it elsewhere.
+   */
+  readonly authorization?: string;
 }
 
 /** Complete bounded HTTP response and transport measurements. */
@@ -171,6 +180,9 @@ function nodeRequest(
       ...(configuration.contentType === undefined
         ? {}
         : { "Content-Type": configuration.contentType }),
+      ...(configuration.authorization === undefined
+        ? {}
+        : { Authorization: configuration.authorization }),
       ...(configuration.body === undefined
         ? {}
         : { "Content-Length": String(configuration.body.byteLength) }),
@@ -222,7 +234,8 @@ function validateOptions(options: FixedHttpExchangeOptions): void {
     (options.body !== undefined &&
       (options.method !== "POST" || options.body.byteLength > MAX_HTTP_RESPONSE_BYTES)) ||
     (options.contentType !== undefined && options.body === undefined) ||
-    (options.tlsCertificatePolicy !== undefined && options.protocol !== "https")
+    (options.tlsCertificatePolicy !== undefined && options.protocol !== "https") ||
+    (options.authorization !== undefined && !AUTHORIZATION.test(options.authorization))
   ) {
     throw new HttpTransportError("INVALID_INPUT");
   }
@@ -356,6 +369,7 @@ export function fixedHttpExchange(
       hostHeader: hostHeader(options.target, options.protocol),
       ...(options.body === undefined ? {} : { body: Uint8Array.from(options.body) }),
       ...(options.contentType === undefined ? {} : { contentType: options.contentType }),
+      ...(options.authorization === undefined ? {} : { authorization: options.authorization }),
       rejectUnauthorized: options.tlsCertificatePolicy !== "disabled",
       ...(options.protocol === "https" && isIP(options.target.hostname) === 0
         ? { servername: options.target.hostname }

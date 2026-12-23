@@ -48,6 +48,7 @@ async function run(
     readonly result?: QueryResult;
     readonly controller?: AbortController;
     readonly onQuery?: () => void;
+    readonly password?: string;
   } = {},
 ): Promise<Run> {
   let stdout = "";
@@ -66,6 +67,7 @@ async function run(
     signal: (options.controller ?? new AbortController()).signal,
     query,
     detect: (_input: DetectInput): Promise<DetectResult> => Promise.resolve(NOT_DETECTED),
+    ...(options.password === undefined ? {} : { password: options.password }),
   });
   return { code, stdout, stderr, query };
 }
@@ -97,6 +99,20 @@ describe("queryhost command runner", (): void => {
 
     const without = await run(["rust", "play.example.com"]);
     expect(without.query.mock.calls[0]?.[0]).not.toHaveProperty("raw");
+  });
+
+  it("sends QUERYHOST_PASSWORD as auth only to games that take credentials", async (): Promise<void> => {
+    const palworld = await run(["palworld", "play.example.com"], { password: "secret" });
+    expect(palworld.query).toHaveBeenCalledWith(
+      expect.objectContaining({ game: "palworld", auth: { password: "secret" } }),
+    );
+    expect(palworld.stdout).not.toContain("secret");
+
+    const rust = await run(["rust", "play.example.com"], { password: "secret" });
+    expect(rust.query.mock.calls[0]?.[0]).not.toHaveProperty("auth");
+
+    const empty = await run(["palworld", "play.example.com"], { password: "" });
+    expect(empty.query.mock.calls[0]?.[0]).not.toHaveProperty("auth");
   });
 
   it("prints help on stdout and exits 0", async (): Promise<void> => {

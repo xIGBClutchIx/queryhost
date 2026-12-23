@@ -32,9 +32,9 @@ export interface DetectInput {
 
 /**
  * Protocol a probe speaks. Unreal Engine A2S games answer the same A2S request, so `a2s-unreal`
- * is probed as `a2s`.
+ * is probed as `a2s`. Palworld's REST API answers nothing without credentials, so it is never probed.
  */
-export type DetectProtocol = Exclude<GameProtocol, "a2s-unreal">;
+export type DetectProtocol = Exclude<GameProtocol, "a2s-unreal" | "palworld">;
 
 /**
  * Outcome of one probe. `matched` answered and decided the result; `answered` also answered but

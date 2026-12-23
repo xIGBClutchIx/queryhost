@@ -60,6 +60,7 @@ describe("result vocabulary", () => {
       "vintage-story",
       "eco",
       "project-reclaimer",
+      "palworld",
     ]);
     expect(QUERY_SOURCE_NAMES).toEqual([
       "a2s-info",
@@ -82,6 +83,9 @@ describe("result vocabulary", () => {
       "vintage-story-query",
       "eco-frontpage",
       "project-reclaimer-status",
+      "palworld-info",
+      "palworld-metrics",
+      "palworld-players",
     ]);
     expect(QUERY_SOURCE_STATUSES).toEqual([
       "ok",
@@ -102,6 +106,8 @@ describe("result vocabulary", () => {
     ]);
     expect(QUERY_ERROR_CODES).toEqual([
       "ABORTED",
+      "AUTH_FAILED",
+      "AUTH_REQUIRED",
       "CONNECTION_FAILED",
       "DNS_FAILED",
       "INTERNAL_ERROR",

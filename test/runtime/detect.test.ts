@@ -237,6 +237,11 @@ describe("detection probe plan", (): void => {
       if (definition.defaultPort === undefined) {
         continue;
       }
+      if (definition.protocol === "palworld") {
+        // A REST API that needs credentials is never probed.
+        expect(plan.some((probe) => probe.startsWith("palworld@"))).toBe(false);
+        continue;
+      }
       const protocol = definition.protocol === "a2s-unreal" ? "a2s" : definition.protocol;
       expect(plan).toContain(
         `${protocol}@${conventionalQueryPort(definition, definition.defaultPort)}`,

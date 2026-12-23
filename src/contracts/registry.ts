@@ -68,6 +68,7 @@ export const GAME_PROTOCOLS: readonly [
   "vintage-story",
   "eco",
   "project-reclaimer",
+  "palworld",
 ] = Object.freeze([
   "a2s",
   "a2s-unreal",
@@ -78,6 +79,7 @@ export const GAME_PROTOCOLS: readonly [
   "vintage-story",
   "eco",
   "project-reclaimer",
+  "palworld",
 ] as const);
 
 /**
@@ -114,6 +116,12 @@ export interface GameDefinition<G extends GameId = GameId> {
    * query accepts them as the same game; `detect()` maps them to this game too.
    */
   readonly alternateSteamAppIds?: readonly number[];
+  /**
+   * Whether the game's status interface takes credentials through the query input's `auth`:
+   * `required` when it answers nothing without them, `optional` when they add sources. Omitted for
+   * games queried without credentials. `detect()` never probes a game that requires them.
+   */
+  readonly auth?: "required" | "optional";
   readonly capabilities: Readonly<Record<GameCapability, SupportLevel>>;
 }
 
@@ -127,6 +135,7 @@ export const GAME_IDS: readonly [
   "a2s",
   "dont-starve-together",
   "rust",
+  "palworld",
   "project-zomboid",
   "7-days-to-die",
   "dayz",
@@ -171,6 +180,7 @@ export const GAME_IDS: readonly [
   "a2s",
   "dont-starve-together",
   "rust",
+  "palworld",
   "project-zomboid",
   "7-days-to-die",
   "dayz",
@@ -347,6 +357,25 @@ export const GAME_REGISTRY: GameRegistry = freezeRegistry({
       summary: "supported",
       players: "conditional",
       rules: "conditional",
+      mods: "unsupported",
+      plugins: "unsupported",
+      resources: "unsupported",
+      srv: "unsupported",
+    },
+  },
+  palworld: {
+    id: "palworld",
+    name: "Palworld",
+    protocol: "palworld",
+    // The REST API listens on its own RESTAPIPort, so a custom game port does not move it.
+    defaultPort: 8211,
+    defaultQueryPort: 8212,
+    queryPortStrategy: "fixed",
+    auth: "required",
+    capabilities: {
+      summary: "supported",
+      players: "conditional",
+      rules: "unsupported",
       mods: "unsupported",
       plugins: "unsupported",
       resources: "unsupported",

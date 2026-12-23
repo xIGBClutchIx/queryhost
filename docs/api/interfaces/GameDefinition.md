@@ -25,6 +25,16 @@ query accepts them as the same game; `detect()` maps them to this game too.
 
 ***
 
+### auth?
+
+> `readonly` `optional` **auth?**: `"required"` \| `"optional"`
+
+Whether the game's status interface takes credentials through the query input's `auth`:
+`required` when it answers nothing without them, `optional` when they add sources. Omitted for
+games queried without credentials. `detect()` never probes a game that requires them.
+
+***
+
 ### capabilities
 
 > `readonly` **capabilities**: `Readonly`\<`Record`\<[`GameCapability`](../type-aliases/GameCapability.md), [`SupportLevel`](../type-aliases/SupportLevel.md)\>\>

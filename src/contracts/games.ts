@@ -728,3 +728,35 @@ export interface ProjectReclaimerData {
   readonly mods?: readonly ProjectReclaimerMod[];
   readonly odst?: ProjectReclaimerOdst;
 }
+
+/** One connected player from Palworld's REST `/players` endpoint. */
+export interface PalworldPlayer {
+  readonly name: string;
+  /** In-game level; omitted when the server does not report one. */
+  readonly level?: number;
+  /** Round-trip time the server measured to the player, in milliseconds. */
+  readonly pingMs?: number;
+  /** Buildings the player owns. */
+  readonly buildingCount?: number;
+}
+
+/**
+ * Palworld facts from the dedicated server's REST API. Player IP addresses, platform account IDs,
+ * and map positions are never included.
+ */
+export interface PalworldData {
+  readonly description?: string;
+  /** Identifier of the loaded world. */
+  readonly worldGuid?: string;
+  /** Server frames per second; omitted when Metrics is skipped or unavailable. */
+  readonly serverFps?: number;
+  /** Server frame time in milliseconds. */
+  readonly frameTimeMs?: number;
+  readonly uptimeSeconds?: number;
+  /** In-game days elapsed in the world. */
+  readonly days?: number;
+  /** Base camps in the world. */
+  readonly baseCamps?: number;
+  /** Omitted when Players is skipped or unavailable; empty means the server confirmed none. */
+  readonly players?: readonly PalworldPlayer[];
+}

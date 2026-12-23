@@ -2,6 +2,11 @@ import { expectAssignable, expectError, expectNotAssignable, expectType } from "
 import { resolveQueryPort as resolveRegistryQueryPort } from "queryhost/registry";
 
 import {
+  type PalworldData,
+  type PalworldPlayer,
+  type PasswordAuth,
+  type GameAuthMap,
+  type RequiredAuthGameId,
   type ArkSurvivalEvolvedMod,
   type Arma3Data,
   type UnrealSessionData,
@@ -113,6 +118,7 @@ expectType<
     "a2s",
     "dont-starve-together",
     "rust",
+    "palworld",
     "project-zomboid",
     "7-days-to-die",
     "dayz",
@@ -290,6 +296,30 @@ expectType<Promise<QueryResult<"insurgency-sandstorm">>>(
   query({ game: "sandstorm", host: "play.example.com" }),
 );
 expectNotAssignable<QueryInput>({ game: "counter-strike", host: "play.example.com" });
+
+expectType<Promise<QueryResult<"palworld">>>(
+  query({ game: "palworld", host: "play.example.com", auth: { password: "secret" } }),
+);
+expectNotAssignable<QueryInput<"palworld">>({ game: "palworld", host: "play.example.com" });
+expectNotAssignable<QueryInput<"palworld">>({
+  game: "palworld",
+  host: "play.example.com",
+  auth: { token: "secret" },
+});
+expectNotAssignable<QueryInput<"rust">>({
+  game: "rust",
+  host: "play.example.com",
+  auth: { password: "secret" },
+});
+expectType<PasswordAuth>(({} as GameAuthMap).palworld);
+expectType<"palworld">({} as RequiredAuthGameId);
+expectType<"required" | "optional" | undefined>(getGameDefinition("palworld").auth);
+declare const palworldResult: QueryResult<"palworld">;
+if (palworldResult.ok) {
+  expectType<PalworldData>(palworldResult.data);
+  expectType<readonly PalworldPlayer[] | undefined>(palworldResult.data.players);
+  expectType<undefined>(palworldResult.rawData);
+}
 
 declare const dynamicInput: QueryInput;
 expectType<Promise<QueryResult>>(query(dynamicInput));

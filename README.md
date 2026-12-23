@@ -6,7 +6,7 @@ QueryHost asks a game server for its live status and returns a typed result: the
 
 ## Features
 
-- **42 games plus generic A2S.** Steam A2S games (Source, GoldSource, and Unreal Engine servers), Minecraft Java and Bedrock, FiveM and RedM, Satisfactory, Vintage Story, Eco, and Project Reclaimer. See [Supported games](#supported-games).
+- **43 games plus generic A2S.** Steam A2S games (Source, GoldSource, and Unreal Engine servers), Minecraft Java and Bedrock, FiveM and RedM, Satisfactory, Vintage Story, Eco, Project Reclaimer, and Palworld (with the server's admin password). See [Supported games](#supported-games).
 - **Game-specific types.** A literal game ID such as `"rust"` narrows the result to that game's data type.
 - **Source provenance.** Each result lists every protocol source it attempted and how it ended, and marks partial results with stable warnings.
 - **Batches and detection.** `queryMany()` checks many servers with bounded concurrency; `detect()` finds the game a host is running.
@@ -52,7 +52,7 @@ The generated [API reference](docs/api/README.md) documents every export, and th
 
 ### `query()`
 
-`query()` takes a game ID or alias, a `host`, and optionally `port`, `queryPort`, `mode`, `timeoutMs`, `signal`, `onSource`, and `raw`. It always resolves; it never rejects for a failed server.
+`query()` takes a game ID or alias, a `host`, and optionally `port`, `queryPort`, `mode`, `timeoutMs`, `signal`, `onSource`, `raw`, and `auth`. It always resolves; it never rejects for a failed server.
 
 `QueryResult` is a discriminated union. Check `ok` before reading `data` or `error`. A dynamic `GameId` can be narrowed with an exhaustive switch on `result.game`.
 
@@ -63,6 +63,8 @@ Profiles default to `mode: "full"`: the required source runs first, then support
 For live progress, pass `onSource`. It is called as each source starts and completes, and its completed reports are exactly the result's `sources`.
 
 Untouched protocol fields, such as unchanged A2S Rules, come back as `rawData` only when you pass `raw: true`. Raw data is for diagnostics: its contents can change in any release, so build on `server` and `data` instead.
+
+Games whose status interface needs credentials take them as `auth`, typed per game by `GameAuthMap`; their registry entry has `auth: "required"` or `"optional"`. Credentials go only to the validated destination for that query's fixed read-only requests, never follow a redirect, and never appear in a result, error, or warning. A required credential that is missing fails with `AUTH_REQUIRED`, one the server rejects fails with `AUTH_FAILED`, and `auth` on a game that takes none is `INVALID_INPUT`. QueryHost never uses RCON or any endpoint that changes server state.
 
 ### Results, errors, and warnings
 
@@ -167,6 +169,7 @@ The default port is the port players connect to, which `port` means in every que
 | Generic A2S                | `a2s`                      | —                                                            | —            |
 | Don't Starve Together      | `dont-starve-together`     | `dst`, `dontstarvetogether`                                  | 10999        |
 | Rust                       | `rust`                     | —                                                            | 28015        |
+| Palworld                   | `palworld`                 | —                                                            | 8211         |
 | Project Zomboid            | `project-zomboid`          | `zomboid`, `pz`, `projectzomboid`                            | 16261        |
 | 7 Days to Die              | `7-days-to-die`            | `seven-days-to-die`, `7days-to-die`, `7d2d`, `7dtd`          | 26900        |
 | DayZ                       | `dayz`                     | —                                                            | 2302         |
@@ -218,7 +221,7 @@ The package smoke test checks this table against the packaged registry. At runti
 
 **Query ports.** Rust queries A2S on game port `+2` (28015 → 28017). DayZ uses game port `+3` (2302 → 2305). Don't Starve Together keeps its independently configured query port at 27016 even when `port` changes. The same fixed rule applies to Steam query port 27015 for ARK: Survival Evolved, Conan Exiles, Killing Floor 2, Day of Dragons, and Abiotic Factor (game port 7777), Soulmask (8777), and Icarus (17777), and to 27016 for Sons of the Forest (8766). American Truck Simulator, Euro Truck Simulator 2, and The Forest default to game port 27015 with fixed query port 27016, and Insurgency: Sandstorm to 27102 with fixed query port 27131. Arma 3 derives its query port as game port `+1` (2302 and 2303 by default). Arma Reforger keeps its A2S port fixed at 17777 for game port 2001, Starbound keeps its query port at 21025, and HumanitZ keeps 27015 for game port 7777. V Rising keeps its separately configured `QueryPort` at 9877 for game port 9876, and Space Engineers answers on its game port (27016). Unturned (27015) and Enshrouded (15637) answer A2S on the port players connect to, so a custom `port` is also the query destination. Project Zomboid uses UDP 16261, 7 Days to Die uses UDP 26900, and the Source-engine games use UDP 27015 for both the registry default and A2S destination.
 
-**Palworld** is not supported. Current Palworld servers no longer register with Steam or answer A2S, and their only status interface is an authenticated REST API; see [Palworld support boundary](docs/Internals.md#palworld-support-boundary).
+**Palworld** needs the server's admin password: pass `auth: { password }`, or the query fails with `AUTH_REQUIRED` before any network work. QueryHost reads Pocketpair's [REST API](https://docs.palworldgame.com/category/rest-api), which is off by default (`RESTAPIEnabled=True` turns it on) and listens on its own `RESTAPIPort`, TCP 8212 by default; a custom `port` does not move it, so set `queryPort` when it is changed. `/v1/api/info` is required, and in full mode `/v1/api/metrics` (FPS, frame time, uptime, days, base camps, player counts) and `/v1/api/players` (name, level, ping, buildings) follow as optional sources. Player IP addresses, account and player IDs, and map positions are never returned. A 401 or 403 answer fails with `AUTH_FAILED`. The API is plain HTTP with Basic authentication, so the password crosses the network unencrypted, and it grants full control of the server; Pocketpair advises keeping the port on the LAN. Palworld servers no longer answer Steam queries, and `detect()` never probes the REST API.
 
 **Don't Starve Together** uses the Steam A2S service exposed by each shard, not its gameplay socket or Klei's lobby HTTP service. `port` is the gameplay port (default 10999); the independent Steam query port defaults to 27016 and can be changed with `queryPort`. A query describes only the shard that owns that Steam port. QueryHost does not discover sibling shards or combine a cluster, and a Klei lobby listing's gameplay port does not reveal a custom Steam query port.
 
@@ -256,7 +259,7 @@ Either Minecraft edition reports a `crossplay` hint when the server advertises a
 
 ## Command line
 
-The package installs a `queryhost` command. Pass a game ID or alias, a host, and an optional port; pass `auto` instead of a game to run `detect()`. It writes the complete parsed result as formatted JSON (or one line with `--compact`) to stdout and exits with 0 for success, 1 for a query failure, 2 for invalid command arguments (with usage on stderr), or 130 when interrupted. `--list-games` prints every game ID, name, and alias from the registry.
+The package installs a `queryhost` command. Pass a game ID or alias, a host, and an optional port; pass `auto` instead of a game to run `detect()`. It writes the complete parsed result as formatted JSON (or one line with `--compact`) to stdout and exits with 0 for success, 1 for a query failure, 2 for invalid command arguments (with usage on stderr), or 130 when interrupted. `--list-games` prints every game ID, name, and alias from the registry. Games that need a password read it from the `QUERYHOST_PASSWORD` environment variable, never from an argument.
 
 ```bash
 npx queryhost rust play.example.com 28015
@@ -272,6 +275,7 @@ queryhost fivem play.example.com 30120
 queryhost reclaimer play.example.com 49176
 queryhost rust play.example.com 28015 --compact
 queryhost rust play.example.com 28015 --raw
+QUERYHOST_PASSWORD=... queryhost palworld play.example.com
 queryhost --list-games
 ```
 

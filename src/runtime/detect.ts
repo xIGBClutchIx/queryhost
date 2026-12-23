@@ -111,7 +111,11 @@ const PROBE_GAMES: { readonly [P in DetectProtocol]: ProbeGame } = Object.freeze
   "project-reclaimer": "project-reclaimer",
 });
 
-function probeProtocol(protocol: GameProtocol): DetectProtocol {
+/** The probe a protocol answers, or undefined for one that needs credentials to answer at all. */
+function probeProtocol(protocol: GameProtocol): DetectProtocol | undefined {
+  if (protocol === "palworld") {
+    return undefined;
+  }
   return protocol === "a2s-unreal" ? "a2s" : protocol;
 }
 
@@ -164,6 +168,9 @@ export function planProbes(port: number | undefined): readonly PlannedProbe[] {
       continue;
     }
     const protocol = probeProtocol(definition.protocol);
+    if (protocol === undefined) {
+      continue;
+    }
     const usualQueryPort = conventionalQueryPort(definition, definition.defaultPort);
     if (port === undefined) {
       add(game, rank, protocol, usualQueryPort, "conventional");

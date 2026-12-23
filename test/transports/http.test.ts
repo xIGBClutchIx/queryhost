@@ -364,6 +364,60 @@ describe("fixed-path HTTP transport", (): void => {
     });
   });
 
+  it("sends an Authorization header only to the pinned server", async (): Promise<void> => {
+    let receivedAuthorization: string | undefined;
+    const fake = await startFakeHttpServer((request, response): void => {
+      receivedAuthorization = request.headers.authorization;
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end("{}");
+    });
+    const selected = target(fake.port);
+    const scope = createExecutionContext({ timeoutMs: 500 });
+    await fixedHttpExchange({
+      scope,
+      target: selected,
+      address: firstAddress(selected),
+      protocol: "http",
+      path: "/v1/api/info",
+      maxResponseBytes: 64,
+      authorization: "Basic YWRtaW46c2VjcmV0",
+    });
+    scope.close();
+
+    expect(receivedAuthorization).toBe("Basic YWRtaW46c2VjcmV0");
+  });
+
+  it.each([
+    ["a header break", "Basic abc\r\nX-Injected: 1"],
+    ["a space inside the credentials", "Basic abc def"],
+    ["an unknown scheme", "Digest abc"],
+    ["empty credentials", "Bearer "],
+    ["over-long credentials", `Bearer ${"a".repeat(4_097)}`],
+  ])(
+    "rejects an Authorization value with %s before connecting",
+    async (_name, authorization): Promise<void> => {
+      const createRequest = vi.fn<HttpTransportDependencies["createRequest"]>();
+      const selected = target(8212);
+      const scope = createExecutionContext({ timeoutMs: 500 });
+      await expect(
+        fixedHttpExchange(
+          {
+            scope,
+            target: selected,
+            address: firstAddress(selected),
+            protocol: "http",
+            path: "/v1/api/info",
+            maxResponseBytes: 64,
+            authorization,
+          },
+          { createRequest, now: (): number => 0 },
+        ),
+      ).rejects.toSatisfy(transportCode("INVALID_INPUT"));
+      scope.close();
+      expect(createRequest).not.toHaveBeenCalled();
+    },
+  );
+
   it("passes bounded POST data and an explicit TLS certificate policy", async (): Promise<void> => {
     let configuration: HttpRequestConfiguration | undefined;
     const dependencies: HttpTransportDependencies = {
