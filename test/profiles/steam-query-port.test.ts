@@ -90,7 +90,7 @@ describe.each(PLAYER_GAMES)("%s game profile", (game, alias, gamePort, queryPort
     // Sons of the Forest answers the Rules challenge but never sends Rules, so it skips the source.
     const rulesAnswered = game !== "sons-of-the-forest";
     const result = await queryWithDependencies(
-      { game: alias, host: "play.example.com" },
+      { game: alias, host: "play.example.com", raw: true },
       dependencies(await fixtureA2s("steam-query-port", appIdOf(game))),
     );
 
@@ -120,9 +120,9 @@ describe.each(PLAYER_GAMES)("%s game profile", (game, alias, gamePort, queryPort
 
   it("keeps the query port fixed when the game port changes", async (): Promise<void> => {
     const ports = await recordPorts([
-      { game, host: "play.example.com", mode: "summary" },
-      { game, host: "play.example.com", port: gamePort + 100, mode: "summary" },
-      { game, host: "play.example.com", queryPort: 28_000, mode: "summary" },
+      { game, host: "play.example.com", raw: true, mode: "summary" },
+      { game, host: "play.example.com", raw: true, port: gamePort + 100, mode: "summary" },
+      { game, host: "play.example.com", raw: true, queryPort: 28_000, mode: "summary" },
     ]);
 
     expect(ports).toEqual([queryPort, queryPort, 28_000]);
@@ -134,7 +134,7 @@ describe("conan-exiles game profile", (): void => {
     const base = await fixtureA2s("steam-query-port", appIdOf("conan-exiles"));
     const collect = vi.fn((options: UdpCollectionOptions) => base.collect(options));
     const result = await queryWithDependencies(
-      { game: "conan", host: "play.example.com" },
+      { game: "conan", host: "play.example.com", raw: true },
       dependencies({ collect }),
     );
 
@@ -158,8 +158,8 @@ describe("conan-exiles game profile", (): void => {
 
   it("uses fixed Steam query port 27015", async (): Promise<void> => {
     const ports = await recordPorts([
-      { game: "conan-exiles", host: "play.example.com", mode: "summary" },
-      { game: "conan-exiles", host: "play.example.com", port: 7800, mode: "summary" },
+      { game: "conan-exiles", host: "play.example.com", raw: true, mode: "summary" },
+      { game: "conan-exiles", host: "play.example.com", raw: true, port: 7800, mode: "summary" },
     ]);
 
     expect(ports).toEqual([27_015, 27_015]);
@@ -169,7 +169,7 @@ describe("conan-exiles game profile", (): void => {
 describe("soulmask game profile", (): void => {
   it("replaces the placeholder Info version with the NO_s rule", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "soulmask", host: "play.example.com" },
+      { game: "soulmask", host: "play.example.com", raw: true },
       dependencies(await fixtureA2s("soulmask")),
     );
 
@@ -202,7 +202,7 @@ describe("soulmask game profile", (): void => {
       },
     };
     const result = await queryWithDependencies(
-      { game: "soulmask", host: "play.example.com" },
+      { game: "soulmask", host: "play.example.com", raw: true },
       dependencies(a2s),
     );
 
@@ -227,8 +227,8 @@ describe("soulmask game profile", (): void => {
 
   it("uses game port 8777 with fixed Steam query port 27015", async (): Promise<void> => {
     const ports = await recordPorts([
-      { game: "soulmask", host: "play.example.com", mode: "summary" },
-      { game: "soulmask", host: "play.example.com", port: 8800, mode: "summary" },
+      { game: "soulmask", host: "play.example.com", raw: true, mode: "summary" },
+      { game: "soulmask", host: "play.example.com", raw: true, port: 8800, mode: "summary" },
     ]);
 
     expect(ports).toEqual([27_015, 27_015]);

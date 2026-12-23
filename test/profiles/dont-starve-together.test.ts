@@ -8,7 +8,7 @@ import { dependencies, fixtureA2s } from "../helpers/a2s-profile.js";
 describe("Don't Starve Together profile", (): void => {
   it("returns typed shard facts, players, and untouched rules", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "dont-starve-together", host: "play.example.com" },
+      { game: "dont-starve-together", host: "play.example.com", raw: true },
       dependencies(await fixtureA2s("dont-starve-together")),
     );
 
@@ -57,7 +57,7 @@ describe("Don't Starve Together profile", (): void => {
     const a2s: A2sExchangeDependencies = { collect };
 
     const result = await queryWithDependencies(
-      { game: "dst", host: "play.example.com", port: 11_000, mode: "summary" },
+      { game: "dst", host: "play.example.com", raw: true, port: 11_000, mode: "summary" },
       dependencies(a2s),
     );
 
@@ -68,7 +68,7 @@ describe("Don't Starve Together profile", (): void => {
 
   it("omits unrequested optional values instead of fabricating empty data", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "dont-starve-together", host: "play.example.com", mode: "summary" },
+      { game: "dont-starve-together", host: "play.example.com", raw: true, mode: "summary" },
       dependencies(await fixtureA2s("dont-starve-together")),
     );
 
@@ -100,6 +100,7 @@ describe("Don't Starve Together profile", (): void => {
       {
         game: "dontstarvetogether",
         host: "play.example.com",
+        raw: true,
         port: 11_000,
         queryPort: 27_018,
         mode: "summary",

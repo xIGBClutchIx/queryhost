@@ -52,7 +52,7 @@ The generated [API reference](docs/api/README.md) documents every export, and th
 
 ### `query()`
 
-`query()` takes a game ID or alias, a `host`, and optionally `port`, `queryPort`, `mode`, `timeoutMs`, `signal`, and `onSource`. It always resolves; it never rejects for a failed server.
+`query()` takes a game ID or alias, a `host`, and optionally `port`, `queryPort`, `mode`, `timeoutMs`, `signal`, `onSource`, and `raw`. It always resolves; it never rejects for a failed server.
 
 `QueryResult` is a discriminated union. Check `ok` before reading `data` or `error`. A dynamic `GameId` can be narrowed with an exhaustive switch on `result.game`.
 
@@ -61,6 +61,8 @@ The generated [API reference](docs/api/README.md) documents every export, and th
 Profiles default to `mode: "full"`: the required source runs first, then supported optional sources run concurrently against the same pinned address. Use `mode: "summary"` to request only the required source; skipped optional sources remain visible as `not-requested`.
 
 For live progress, pass `onSource`. It is called as each source starts and completes, and its completed reports are exactly the result's `sources`.
+
+Untouched protocol fields, such as unchanged A2S Rules, come back as `rawData` only when you pass `raw: true`. Raw data is for diagnostics: its contents can change in any release, so build on `server` and `data` instead.
 
 ### Results, errors, and warnings
 
@@ -210,9 +212,9 @@ The package smoke test checks this table against the packaged registry. At runti
 
 ### Game notes
 
-**Generic A2S.** Use `game: "a2s"` for an otherwise unsupported Source or GoldSource server. It returns common Info facts and Player data under `data`, with unchanged Rules under `rawData.rules`.
+**Generic A2S.** Use `game: "a2s"` for an otherwise unsupported Source or GoldSource server. It returns common Info facts and Player data under `data`, with unchanged Rules under `rawData.rules` when `raw: true` is passed.
 
-**Steam A2S games.** Every named A2S profile requires A2S Info; in full mode Player and Rules follow as optional sources. Each exposes confirmed string Rules unchanged under `rawData.rules`, separate from normalized `data`; all rule-derived values and `rawData` remain omitted when Rules is unavailable.
+**Steam A2S games.** Every named A2S profile requires A2S Info; in full mode Player and Rules follow as optional sources. With `raw: true`, each exposes confirmed string Rules unchanged under `rawData.rules`, separate from normalized `data`; all rule-derived values and `rawData` remain omitted when Rules is unavailable.
 
 **Query ports.** Rust queries A2S on game port `+2` (28015 → 28017). DayZ uses game port `+3` (2302 → 2305). Don't Starve Together keeps its independently configured query port at 27016 even when `port` changes. The same fixed rule applies to Steam query port 27015 for ARK: Survival Evolved, Conan Exiles, Killing Floor 2, Day of Dragons, and Abiotic Factor (game port 7777), Soulmask (8777), and Icarus (17777), and to 27016 for Sons of the Forest (8766). American Truck Simulator, Euro Truck Simulator 2, and The Forest default to game port 27015 with fixed query port 27016, and Insurgency: Sandstorm to 27102 with fixed query port 27131. Arma 3 derives its query port as game port `+1` (2302 and 2303 by default). Arma Reforger keeps its A2S port fixed at 17777 for game port 2001, Starbound keeps its query port at 21025, and HumanitZ keeps 27015 for game port 7777. V Rising keeps its separately configured `QueryPort` at 9877 for game port 9876, and Space Engineers answers on its game port (27016). Unturned (27015) and Enshrouded (15637) answer A2S on the port players connect to, so a custom `port` is also the query destination. Project Zomboid uses UDP 16261, 7 Days to Die uses UDP 26900, and the Source-engine games use UDP 27015 for both the registry default and A2S destination.
 
@@ -269,6 +271,7 @@ queryhost mcbe play.example.com 19132
 queryhost fivem play.example.com 30120
 queryhost reclaimer play.example.com 49176
 queryhost rust play.example.com 28015 --compact
+queryhost rust play.example.com 28015 --raw
 queryhost --list-games
 ```
 

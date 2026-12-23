@@ -14,7 +14,12 @@ async function unturned(
   rules?: Parameters<typeof rulesPacket>[0],
 ): Promise<Awaited<ReturnType<typeof queryWithDependencies>>> {
   return queryWithDependencies(
-    { game: "unturned", host: "play.example.com", mode: rules === undefined ? "summary" : "full" },
+    {
+      game: "unturned",
+      host: "play.example.com",
+      raw: true,
+      mode: rules === undefined ? "summary" : "full",
+    },
     dependencies(
       packetA2s({
         info: sourceInfoPacket({

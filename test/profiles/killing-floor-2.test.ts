@@ -8,7 +8,7 @@ async function kf2(
   rules: Parameters<typeof rulesPacket>[0],
 ): Promise<Awaited<ReturnType<typeof queryWithDependencies>>> {
   return queryWithDependencies(
-    { game: "kf2", host: "play.example.com" },
+    { game: "kf2", host: "play.example.com", raw: true },
     dependencies(
       packetA2s({
         info: sourceInfoPacket({ game: "KFGameInfo_Survival", version: "1150" }),

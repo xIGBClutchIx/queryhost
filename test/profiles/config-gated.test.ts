@@ -32,15 +32,15 @@ describe.each(CONFIG_GATED)(
         },
       };
       const first = await queryWithDependencies(
-        { game: alias, host: "play.example.com", mode: "summary" },
+        { game: alias, host: "play.example.com", raw: true, mode: "summary" },
         dependencies(a2s),
       );
       await queryWithDependencies(
-        { game, host: "play.example.com", port: customPort, mode: "summary" },
+        { game, host: "play.example.com", raw: true, port: customPort, mode: "summary" },
         dependencies(a2s),
       );
       await queryWithDependencies(
-        { game, host: "play.example.com", queryPort: 3000, mode: "summary" },
+        { game, host: "play.example.com", raw: true, queryPort: 3000, mode: "summary" },
         dependencies(a2s),
       );
 
@@ -55,7 +55,7 @@ describe.each(CONFIG_GATED)(
 
     it("decodes Unreal session values only for Unreal Engine games", async (): Promise<void> => {
       const result = await queryWithDependencies(
-        { game, host: "play.example.com" },
+        { game, host: "play.example.com", raw: true },
         dependencies(await fixtureA2s("steam-query-port", appIdOf(game))),
       );
 
@@ -75,7 +75,7 @@ describe.each(CONFIG_GATED.filter(([game]) => game !== "arma-reforger"))(
   (game): void => {
     it("merges Player records", async (): Promise<void> => {
       const result = await queryWithDependencies(
-        { game, host: "play.example.com" },
+        { game, host: "play.example.com", raw: true },
         dependencies(await fixtureA2s("steam-query-port", appIdOf(game))),
       );
 
@@ -92,7 +92,7 @@ describe("arma-reforger full query", (): void => {
     const base = await fixtureA2s("steam-query-port", appIdOf("arma-reforger"));
     const collect = vi.fn((options: UdpCollectionOptions) => base.collect(options));
     const result = await queryWithDependencies(
-      { game: "arma-reforger", host: "play.example.com" },
+      { game: "arma-reforger", host: "play.example.com", raw: true },
       dependencies({ collect }),
     );
 

@@ -137,7 +137,7 @@ describe("Satisfactory game profile", (): void => {
 
   it("merges the required lightweight state with optional credential-free health", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "satisfactory", host: "play.example.com" },
+      { game: "satisfactory", host: "play.example.com", raw: true },
       dependencies(successful()),
     );
     expect(result).toEqual({
@@ -169,7 +169,7 @@ describe("Satisfactory game profile", (): void => {
     const query = successful();
     const httpExchange = vi.fn(query.httpExchange);
     const result = await queryWithDependencies(
-      { game: "satisfactory", host: "play.example.com", mode: "summary" },
+      { game: "satisfactory", host: "play.example.com", raw: true, mode: "summary" },
       dependencies({ ...query, httpExchange }),
     );
     expect(httpExchange).not.toHaveBeenCalled();
@@ -195,7 +195,7 @@ describe("Satisfactory game profile", (): void => {
     const query = successful();
     const httpExchange = vi.fn(query.httpExchange);
     const result = await queryWithDependencies(
-      { game: "satisfactory", host: "play.example.com" },
+      { game: "satisfactory", host: "play.example.com", raw: true },
       dependencies({
         ...query,
         udpExchange(options) {
@@ -224,7 +224,7 @@ describe("Satisfactory game profile", (): void => {
   it("retains required status when optional HTTPS times out", async (): Promise<void> => {
     const query = successful();
     const result = await queryWithDependencies(
-      { game: "satisfactory", host: "play.example.com" },
+      { game: "satisfactory", host: "play.example.com", raw: true },
       dependencies({
         ...query,
         httpExchange: () => Promise.reject(new HttpTransportError("TIMEOUT")),
@@ -246,7 +246,7 @@ describe("Satisfactory game profile", (): void => {
 
   it("maps a required lightweight timeout to stable provenance", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "satisfactory", host: "play.example.com" },
+      { game: "satisfactory", host: "play.example.com", raw: true },
       dependencies({ udpExchange: () => Promise.reject(new UdpTransportError("TIMEOUT")) }),
     );
     expect(result).toEqual({

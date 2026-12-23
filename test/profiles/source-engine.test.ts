@@ -17,7 +17,7 @@ const SOURCE_ENGINE_GAMES = [
 describe.each(SOURCE_ENGINE_GAMES)("%s game profile", (game, alias, gameName): void => {
   it("merges Info, Player, and raw Rules from the game port", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: alias, host: "play.example.com" },
+      { game: alias, host: "play.example.com", raw: true },
       dependencies(await fixtureA2s("source-engine", appIdOf(game))),
     );
 
@@ -86,7 +86,7 @@ describe.each(SOURCE_ENGINE_GAMES)("%s game profile", (game, alias, gameName): v
       },
     };
     const result = await queryWithDependencies(
-      { game, host: "play.example.com" },
+      { game, host: "play.example.com", raw: true },
       dependencies(a2s),
     );
 
@@ -119,15 +119,22 @@ describe.each(SOURCE_ENGINE_GAMES)("%s game profile", (game, alias, gameName): v
       },
     };
     await queryWithDependencies(
-      { game, host: "play.example.com", mode: "summary" },
+      { game, host: "play.example.com", raw: true, mode: "summary" },
       dependencies(a2s),
     );
     await queryWithDependencies(
-      { game, host: "play.example.com", port: 27_016, mode: "summary" },
+      { game, host: "play.example.com", raw: true, port: 27_016, mode: "summary" },
       dependencies(a2s),
     );
     await queryWithDependencies(
-      { game, host: "play.example.com", port: 27_016, queryPort: 27_100, mode: "summary" },
+      {
+        game,
+        host: "play.example.com",
+        raw: true,
+        port: 27_016,
+        queryPort: 27_100,
+        mode: "summary",
+      },
       dependencies(a2s),
     );
 
@@ -139,7 +146,7 @@ describe("A2S player counts", (): void => {
   it("reports Info's player count unchanged, bots included", async (): Promise<void> => {
     // The fixture's Info advertises three players, one of them a bot.
     const result = await queryWithDependencies(
-      { game: "tf2", host: "play.example.com", mode: "summary" },
+      { game: "tf2", host: "play.example.com", raw: true, mode: "summary" },
       dependencies(await fixtureA2s("source-engine")),
     );
 

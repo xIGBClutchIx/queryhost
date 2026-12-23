@@ -50,6 +50,13 @@ the callback are ignored and never change the result.
 
 `void`
 
+### raw?
+
+> `readonly` `optional` **raw?**: `boolean`
+
+Include `rawData`, the untouched protocol fields, on success. Omitted or `false` leaves it out.
+Raw data is diagnostic and its contents are not covered by semantic versioning.
+
 ### signal?
 
 > `readonly` `optional` **signal?**: `AbortSignal`

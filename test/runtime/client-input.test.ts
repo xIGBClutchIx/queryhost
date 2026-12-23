@@ -57,6 +57,7 @@ describe("query input boundary", (): void => {
     ["a non-string host", { game: "rust", host: 42 }],
     ["a missing host", { game: "rust" }],
     ["a non-AbortSignal signal", { game: "rust", host: "play.example.com", signal: {} }],
+    ["a non-boolean raw", { game: "rust", host: "play.example.com", raw: "yes" }],
   ])("returns INVALID_INPUT for %s", async (_name, input): Promise<void> => {
     const dns = resolver();
     const result = await queryWithDependencies(untyped(input), { resolver: dns, now: () => 0 });

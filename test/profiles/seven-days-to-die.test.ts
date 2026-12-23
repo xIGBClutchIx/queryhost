@@ -10,7 +10,7 @@ describe("7 Days to Die game profile", (): void => {
     "accepts %s and returns the canonical game ID",
     async (game): Promise<void> => {
       const result = await queryWithDependencies(
-        { game, host: "play.example.com", mode: "summary" },
+        { game, host: "play.example.com", raw: true, mode: "summary" },
         dependencies(await fixtureA2s("seven-days-to-die")),
       );
 
@@ -20,7 +20,7 @@ describe("7 Days to Die game profile", (): void => {
 
   it("merges independent Info, Player, and Rules fixtures", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "7-days-to-die", host: "play.example.com" },
+      { game: "7-days-to-die", host: "play.example.com", raw: true },
       dependencies(await fixtureA2s("seven-days-to-die")),
     );
 
@@ -82,7 +82,7 @@ describe("7 Days to Die game profile", (): void => {
       },
     };
     const result = await queryWithDependencies(
-      { game: "7-days-to-die", host: "play.example.com" },
+      { game: "7-days-to-die", host: "play.example.com", raw: true },
       dependencies(a2s),
     );
 
@@ -114,11 +114,17 @@ describe("7 Days to Die game profile", (): void => {
       },
     };
     await queryWithDependencies(
-      { game: "7-days-to-die", host: "play.example.com", mode: "summary" },
+      { game: "7-days-to-die", host: "play.example.com", raw: true, mode: "summary" },
       dependencies(a2s),
     );
     await queryWithDependencies(
-      { game: "7-days-to-die", host: "play.example.com", queryPort: 27_000, mode: "summary" },
+      {
+        game: "7-days-to-die",
+        host: "play.example.com",
+        raw: true,
+        queryPort: 27_000,
+        mode: "summary",
+      },
       dependencies(a2s),
     );
     expect(ports).toEqual([26_900, 27_000]);

@@ -34,15 +34,15 @@ describe.each(PORT_LAYOUTS)("%s game profile", (game, alias, customPort, expecte
       },
     };
     const first = await queryWithDependencies(
-      { game: alias, host: "play.example.com", mode: "summary" },
+      { game: alias, host: "play.example.com", raw: true, mode: "summary" },
       dependencies(a2s),
     );
     await queryWithDependencies(
-      { game, host: "play.example.com", port: customPort, mode: "summary" },
+      { game, host: "play.example.com", raw: true, port: customPort, mode: "summary" },
       dependencies(a2s),
     );
     await queryWithDependencies(
-      { game, host: "play.example.com", queryPort: 3000, mode: "summary" },
+      { game, host: "play.example.com", raw: true, queryPort: 3000, mode: "summary" },
       dependencies(a2s),
     );
 
@@ -61,7 +61,7 @@ describe.each(PORT_LAYOUTS.filter(([game]) => game !== "enshrouded"))(
   (game): void => {
     it("merges Player and raw Rules", async (): Promise<void> => {
       const result = await queryWithDependencies(
-        { game, host: "play.example.com" },
+        { game, host: "play.example.com", raw: true },
         dependencies(await fixtureA2s("steam-query-port", appIdOf(game))),
       );
 
@@ -81,7 +81,7 @@ describe("enshrouded full query", (): void => {
     const requested: number[] = [];
     const base = await fixtureA2s("steam-query-port", appIdOf("enshrouded"));
     const result = await queryWithDependencies(
-      { game: "enshrouded", host: "play.example.com" },
+      { game: "enshrouded", host: "play.example.com", raw: true },
       dependencies({
         collect(options): Promise<UdpCollectionResult> {
           requested.push(options.request[4] ?? 0);
@@ -126,7 +126,7 @@ describe("arma-3 full query", (): void => {
       .string("a3")
       .build();
     const result = await queryWithDependencies(
-      { game: "arma-3", host: "play.example.com" },
+      { game: "arma-3", host: "play.example.com", raw: true },
       dependencies(
         packetA2s({
           info: sourceInfoPacket({ game: "Antistasi", map: "Altis", gameId: 107_410n }),
@@ -180,7 +180,7 @@ describe("arma-3 full query", (): void => {
       .uint8(0)
       .build();
     const result = await queryWithDependencies(
-      { game: "arma-3", host: "play.example.com" },
+      { game: "arma-3", host: "play.example.com", raw: true },
       dependencies(
         packetA2s({ info: sourceInfoPacket(), rules: rulesPacket(metadataPages(metadata)) }),
       ),
@@ -196,7 +196,7 @@ describe("arma-3 full query", (): void => {
     const keywords =
       "bt,r218,n150779,s7,i1,mf,lt,vt,dt,tzeus,g65541,h285fa806,oDE,f0,pw,e15,yAltis,c-25--25,x1,bf";
     const result = await queryWithDependencies(
-      { game: "arma-3", host: "play.example.com", mode: "summary" },
+      { game: "arma-3", host: "play.example.com", raw: true, mode: "summary" },
       dependencies(packetA2s({ info: sourceInfoPacket({ keywords }) })),
     );
 
@@ -226,7 +226,7 @@ describe("arma-3 full query", (): void => {
 
   it("omits keyword fields whose values are not valid", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "arma-3", host: "play.example.com", mode: "summary" },
+      { game: "arma-3", host: "play.example.com", raw: true, mode: "summary" },
       dependencies(packetA2s({ info: sourceInfoPacket({ keywords: "byes,s12,pq,r-1,t,e01" }) })),
     );
 

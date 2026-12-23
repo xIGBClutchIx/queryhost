@@ -10,6 +10,8 @@ QueryHost records user-visible package changes in this file.
 
 - **Breaking:** every A2S game's data now extends `SteamA2sData`. Rust, Project Zomboid, 7 Days to Die, DayZ, Valheim and Don't Starve Together gain the shared Info fields (`game`, `folder`, `bots`, `serverType`, `environment`, `vac`, `appId`, `gamePort`, `serverSteamId`, `tags`, `sourceTv`) where the server sends them. Don't Starve Together drops `protocol` and `steamGameId`. `appId` on Generic A2S and Don't Starve Together is now the full App ID from the 64-bit game ID when present, instead of the truncated 16-bit field; Generic A2S keeps `protocol` and `steamGameId`.
 
+- **Breaking:** `rawData` is opt-in. Successful results include it only when the query input sets the new `raw: true`; without it, `rawData` is omitted. Its contents are diagnostic and not covered by semantic versioning. The CLI gains `--raw`.
+
 ### Removed
 
 - **Breaking:** `A2sPlayer`, `RustPlayer`, `ProjectZomboidPlayer`, `SevenDaysToDiePlayer`, `DontStarveTogetherPlayer` and `ValheimPlayer`. Every A2S player row is a `SteamA2sPlayer`, which has the same fields.

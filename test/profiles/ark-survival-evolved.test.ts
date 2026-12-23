@@ -11,7 +11,7 @@ async function ark(
   rules: Parameters<typeof rulesPacket>[0],
 ): Promise<Awaited<ReturnType<typeof queryWithDependencies>>> {
   return queryWithDependencies(
-    { game: "ark", host: "play.example.com" },
+    { game: "ark", host: "play.example.com", raw: true },
     dependencies(
       packetA2s({
         info: sourceInfoPacket({ name, version: "1.0.0.0", gameId: 346_110n }),

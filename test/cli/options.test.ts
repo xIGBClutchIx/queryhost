@@ -15,6 +15,9 @@ const INVALID_ARGUMENT_CASES: readonly (readonly [readonly string[], string])[] 
   [["rust", "play.example.com", "--mode", "full", "--mode", "summary"], "--mode may only"],
   [["auto", "play.example.com", "--query-port", "27016"], "--query-port cannot be combined"],
   [["a2s", "play.example.com"], "a2s requires the server's A2S query port"],
+  [["auto", "play.example.com", "--raw"], "--raw cannot be combined with auto"],
+  [["--list-games", "--raw"], "--list-games accepts only --compact"],
+  [["rust", "play.example.com", "--raw", "--raw"], "--raw may only"],
   [["a2s", "play.example.com", "27015", "--query-port", "27016"], "For a2s the port is"],
   [["rust", "play.example.com", "65534"], "derived from that port is outside"],
   [["rust", "play.example.com", "--mode", "-h"], "--mode must be"],
@@ -136,10 +139,14 @@ describe("query command arguments", (): void => {
     });
   });
 
-  it("parses --compact and --list-games", (): void => {
+  it("parses --compact, --raw, and --list-games", (): void => {
     expect(parseQueryArguments(["rust", "play.example.com", "--compact"])).toEqual({
       kind: "query",
       options: { game: "rust", host: "play.example.com", compact: true },
+    });
+    expect(parseQueryArguments(["rust", "play.example.com", "--raw"])).toEqual({
+      kind: "query",
+      options: { game: "rust", host: "play.example.com", compact: false, raw: true },
     });
     expect(parseQueryArguments(["--list-games"])).toEqual({ kind: "list-games", compact: false });
     expect(parseQueryArguments(["--compact", "--list-games"])).toEqual({
