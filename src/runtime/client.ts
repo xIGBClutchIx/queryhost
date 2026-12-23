@@ -8,6 +8,7 @@ import {
 import { queryManyWith } from "./batch.js";
 import type {
   CanonicalGameId,
+  GameAuthMap,
   GameDataMap,
   GameId,
   GameRawDataMap,
@@ -296,7 +297,7 @@ const GAME_PROFILES: GameProfileTable = Object.freeze({
   ),
   satisfactory: createProfileRunner(
     "satisfactory",
-    ["satisfactory-lightweight", "satisfactory-health"],
+    ["satisfactory-lightweight", "satisfactory-health", "satisfactory-state"],
     satisfactoryProfileRunner,
   ),
   "vintage-story": createProfileRunner(
@@ -469,25 +470,41 @@ function isCredential(value: string | number | boolean | object | null | undefin
  * `auth` must be exactly the credential object the game accepts, and only games with a registry
  * `auth` accept one. A missing required credential is `AUTH_REQUIRED`, checked separately.
  */
+/** The one credential key each credentialed game takes. */
+const AUTH_FIELDS: { readonly [G in keyof GameAuthMap]: keyof GameAuthMap[G] } = Object.freeze({
+  palworld: "password",
+  satisfactory: "token",
+});
+
+function isAuthGame(game: GameId): game is keyof GameAuthMap {
+  return Object.hasOwn(AUTH_FIELDS, game);
+}
+
 function validateAuth(input: QueryInput): void {
   const auth: QueryInput["auth"] | string | number | boolean | object | null = input.auth;
   if (auth === undefined) {
     return;
   }
-  const definition = GAME_REGISTRY[canonicalGameId(input.game)];
+  const game = canonicalGameId(input.game);
   if (
-    definition.auth === undefined ||
+    !isAuthGame(game) ||
     typeof auth !== "object" ||
     auth === null ||
     Array.isArray(auth) ||
     Object.keys(auth).length !== 1 ||
-    !Object.hasOwn(auth, "password")
+    !Object.hasOwn(auth, AUTH_FIELDS[game])
   ) {
     throw new TypeError("Invalid query auth.");
   }
   // Untyped callers can put any value here; the declared type only promises the key exists.
-  const field = auth as { readonly password: string | number | boolean | object | null };
-  if (!isCredential(field.password)) {
+  const fields = auth as Readonly<Record<string, string | number | boolean | object | null>>;
+  const credential = fields[AUTH_FIELDS[game]];
+  // A token travels as a Bearer credential, so it must be one header-safe word.
+  if (
+    !isCredential(credential) ||
+    (AUTH_FIELDS[game] === "token" &&
+      (typeof credential !== "string" || !/^[\x21-\x7e]+$/u.test(credential)))
+  ) {
     throw new TypeError("Invalid query auth.");
   }
 }
@@ -616,11 +633,13 @@ async function redmProfileRunner(options: ProfileRunOptions): Promise<GameProfil
 async function satisfactoryProfileRunner(
   options: ProfileRunOptions,
 ): Promise<GameProfileResult<"satisfactory">> {
+  const auth = options.input.auth;
   return querySatisfactoryProfile({
     scope: options.scope,
     target: await pinnedTarget(options.input, options.scope, options.resolver),
     mode: options.mode,
     observer: options.observer,
+    ...(auth !== undefined && "token" in auth ? { token: auth.token } : {}),
     ...(options.dependencies.satisfactory === undefined
       ? {}
       : { query: options.dependencies.satisfactory }),
@@ -654,8 +673,8 @@ async function palworldProfileRunner(
   options: ProfileRunOptions,
 ): Promise<GameProfileResult<"palworld">> {
   const auth = options.input.auth;
-  // The public layer fails a missing required credential before any profile runs.
-  if (auth === undefined) {
+  // The public layer fails a missing required credential and checks its key before any profile.
+  if (auth === undefined || !("password" in auth)) {
     throw new TypeError("Palworld requires auth.");
   }
   return queryPalworldProfile({
@@ -800,6 +819,9 @@ function mapQueryError(error: Error, trace: SourceTrace): QueryError | undefined
   }
   if (error instanceof CfxProfileError) {
     return error.queryError;
+  }
+  if (error instanceof SatisfactoryProtocolError && error.code === "AUTH_FAILED") {
+    return { code: error.code, message: error.message, source: "satisfactory-state" };
   }
   if (error instanceof SatisfactoryProtocolError) {
     return {

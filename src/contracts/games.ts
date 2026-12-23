@@ -611,6 +611,29 @@ export interface SatisfactoryData {
   readonly modded: boolean;
   /** Omitted in summary mode, while loading, or when the optional HTTPS source fails. */
   readonly health?: SatisfactoryHealth["health"];
+  /**
+   * Game state from the token-authenticated `QueryServerState` call. Omitted without a token, in
+   * summary mode, while loading, or when that source fails.
+   */
+  readonly game?: SatisfactoryGameState;
+}
+
+/** Session facts from Satisfactory's authenticated `QueryServerState` function. */
+export interface SatisfactoryGameState {
+  /** Name of the loaded session. */
+  readonly sessionName: string;
+  /** Highest tech tier of the unlocked schematics. */
+  readonly techTier: number;
+  /** Schematic set as the active milestone; omitted when none is set. */
+  readonly activeSchematic?: string;
+  /** Current game phase; `"None"` when no game is running. */
+  readonly gamePhase: string;
+  readonly running: boolean;
+  readonly paused: boolean;
+  /** Seconds the current save has been loaded. */
+  readonly durationSeconds: number;
+  /** Server ticks per second. */
+  readonly tickRate: number;
 }
 
 /** Parsed protocol fields retained separately from normalized Satisfactory data. */

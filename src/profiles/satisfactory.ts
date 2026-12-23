@@ -1,4 +1,7 @@
-/** Satisfactory profile over its lightweight UDP query and optional HTTPS health check. */
+/**
+ * Satisfactory profile over its lightweight UDP query, the optional HTTPS health check, and, with
+ * an API token, the optional HTTPS `QueryServerState` call.
+ */
 
 import type { SatisfactoryData, SatisfactoryRawData } from "../contracts/games.js";
 import type {
@@ -11,7 +14,9 @@ import type { PinnedAddress, PinnedTarget } from "../network/target.js";
 import {
   querySatisfactoryHealth,
   querySatisfactoryLightweight,
+  querySatisfactoryState,
   type SatisfactoryHealthResult,
+  type SatisfactoryStateResult,
   type SatisfactoryLightweightResult,
   type SatisfactoryQueryDependencies,
 } from "../protocols/satisfactory/query.js";
@@ -33,6 +38,8 @@ export interface SatisfactoryProfileOptions {
   readonly target: PinnedTarget;
   readonly mode: "summary" | "full";
   readonly observer: SatisfactoryProfileObserver;
+  /** API token for `QueryServerState`; without one that source is `not-requested`. */
+  readonly token?: string;
   readonly query?: SatisfactoryQueryDependencies;
   readonly random?: () => number;
 }
@@ -41,7 +48,7 @@ export interface SatisfactoryProfileResult {
   readonly server: ServerInfo;
   readonly data: SatisfactoryData;
   readonly rawData: SatisfactoryRawData;
-  readonly sources: readonly [QuerySource, QuerySource];
+  readonly sources: readonly [QuerySource, QuerySource, QuerySource];
   readonly warnings: readonly QueryWarning[];
   readonly partial: boolean;
 }
@@ -104,24 +111,33 @@ function optionalStatus(error: Error): QuerySource["status"] {
   return "failed";
 }
 
+const OPTIONAL_LABELS = {
+  "satisfactory-health": "HTTPS health check",
+  "satisfactory-state": "HTTPS game state",
+} as const;
+
 function warning(report: QuerySource): QueryWarning {
+  const label =
+    OPTIONAL_LABELS[
+      report.source === "satisfactory-state" ? "satisfactory-state" : "satisfactory-health"
+    ];
   if (report.status === "timeout") {
     return Object.freeze({
       code: "SOURCE_TIMEOUT",
-      message: "The optional Satisfactory HTTPS health check timed out.",
+      message: `The optional Satisfactory ${label} timed out.`,
       source: report.source,
     });
   }
   if (report.status === "malformed") {
     return Object.freeze({
       code: "SOURCE_MALFORMED",
-      message: "The optional Satisfactory HTTPS health check returned malformed data.",
+      message: `The optional Satisfactory ${label} returned malformed data.`,
       source: report.source,
     });
   }
   return Object.freeze({
     code: "SOURCE_FAILED",
-    message: "The optional Satisfactory HTTPS health check failed.",
+    message: `The optional Satisfactory ${label} failed.`,
     source: report.source,
   });
 }
@@ -152,7 +168,41 @@ async function health(
   }
 }
 
-/** Queries one validated Satisfactory server without requesting authentication credentials. */
+async function gameState(
+  options: SatisfactoryProfileOptions,
+  address: PinnedAddress,
+  token: string,
+): Promise<{ readonly result?: SatisfactoryStateResult; readonly report: QuerySource }> {
+  options.observer.onSourceStarted("satisfactory-state");
+  const operation = options.scope.createOperation(SOURCE_TIMEOUT_MS, "satisfactory-state");
+  try {
+    const result = await querySatisfactoryState(
+      { scope: operation, target: options.target, address },
+      token,
+      options.query,
+    );
+    return Object.freeze({
+      result,
+      report: Object.freeze({ source: "satisfactory-state", status: "ok", rttMs: result.rttMs }),
+    });
+  } catch (error) {
+    if (options.scope.signal.aborted) throw new HttpTransportError(terminationCode(options.scope));
+    // A rejected token fails the query: the caller asked for this source, and a silent partial
+    // would hide a wrong or revoked token.
+    if (error instanceof SatisfactoryProtocolError && error.code === "AUTH_FAILED") throw error;
+    const stable = error instanceof Error ? error : new Error("Satisfactory game state failed.");
+    return Object.freeze({
+      report: Object.freeze({ source: "satisfactory-state", status: optionalStatus(stable) }),
+    });
+  } finally {
+    operation.close();
+  }
+}
+
+/**
+ * Queries one validated Satisfactory server. The token, when given, goes only to the pinned
+ * address's `QueryServerState` call.
+ */
 export async function querySatisfactoryProfile(
   options: SatisfactoryProfileOptions,
 ): Promise<SatisfactoryProfileResult> {
@@ -167,33 +217,57 @@ export async function querySatisfactoryProfile(
   });
   let healthResult: SatisfactoryHealthResult | undefined;
   let healthReport: QuerySource;
+  let stateResult: SatisfactoryStateResult | undefined;
+  let stateReport: QuerySource;
   if (options.mode === "summary" || primary.result.value.state === "loading") {
     healthReport = Object.freeze({ source: "satisfactory-health", status: "not-requested" });
+    stateReport = Object.freeze({ source: "satisfactory-state", status: "not-requested" });
   } else {
-    const optional = await health(options, primary.address);
+    const token = options.token;
+    const [optional, state] = await Promise.all([
+      health(options, primary.address),
+      token === undefined
+        ? Promise.resolve(
+            Object.freeze({
+              report: Object.freeze({
+                source: "satisfactory-state",
+                status: "not-requested",
+              } as const),
+            }),
+          )
+        : gameState(options, primary.address, token),
+    ]);
     healthResult = optional.result;
     healthReport = optional.report;
+    stateResult = "result" in state ? state.result : undefined;
+    stateReport = state.report;
   }
   options.observer.onSourceCompleted(healthReport);
-  const sources: readonly [QuerySource, QuerySource] = Object.freeze([
+  options.observer.onSourceCompleted(stateReport);
+  const sources: readonly [QuerySource, QuerySource, QuerySource] = Object.freeze([
     lightweightReport,
     healthReport,
+    stateReport,
   ]);
+  const incomplete = [healthReport, stateReport].filter(
+    (report) => report.status !== "ok" && report.status !== "not-requested",
+  );
   const warnings: readonly QueryWarning[] =
-    healthReport.status === "ok" || healthReport.status === "not-requested"
+    incomplete.length === 0
       ? Object.freeze([])
       : Object.freeze([
           Object.freeze({
             code: "PARTIAL_RESULT",
-            message: "The optional Satisfactory HTTPS status source did not complete.",
+            message: "An optional Satisfactory HTTPS status source did not complete.",
           }),
-          warning(healthReport),
+          ...incomplete.map(warning),
         ]);
   const status = primary.result.value;
   return Object.freeze({
     server: Object.freeze({
       name: status.serverName,
       version: String(status.serverNetCl),
+      ...(stateResult === undefined ? {} : { players: stateResult.players }),
       queryRttMs: primary.result.rttMs,
     }),
     data: Object.freeze({
@@ -201,6 +275,7 @@ export async function querySatisfactoryProfile(
       serverNetCl: status.serverNetCl,
       modded: status.modded,
       ...(healthResult === undefined ? {} : { health: healthResult.value.health }),
+      ...(stateResult === undefined ? {} : { game: stateResult.value }),
     }),
     rawData: Object.freeze({
       stateCode: status.stateCode,

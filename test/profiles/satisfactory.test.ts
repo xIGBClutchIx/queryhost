@@ -20,6 +20,10 @@ const LIGHTWEIGHT = Uint8Array.from(
     "hex",
   ),
 );
+const TOKEN = "ewoJInBsIjogIkFQSVRva2VuIgp9.4D2E7F1B3C5A6908";
+const STATE = new TextEncoder().encode(
+  readFileSync(new URL("../fixtures/satisfactory/server-state.json", import.meta.url), "utf8"),
+);
 const HEALTH = new TextEncoder().encode(
   readFileSync(new URL("../fixtures/satisfactory/health.json", import.meta.url), "utf8"),
 );
@@ -158,6 +162,7 @@ describe("Satisfactory game profile", (): void => {
       sources: [
         { source: "satisfactory-lightweight", status: "ok", rttMs: 7 },
         { source: "satisfactory-health", status: "ok", rttMs: 13 },
+        { source: "satisfactory-state", status: "not-requested" },
       ],
       warnings: [],
       partial: false,
@@ -179,6 +184,7 @@ describe("Satisfactory game profile", (): void => {
       sources: [
         { source: "satisfactory-lightweight", status: "ok" },
         { source: "satisfactory-health", status: "not-requested" },
+        { source: "satisfactory-state", status: "not-requested" },
       ],
       warnings: [],
       partial: false,
@@ -216,6 +222,7 @@ describe("Satisfactory game profile", (): void => {
       sources: [
         { source: "satisfactory-lightweight", status: "ok" },
         { source: "satisfactory-health", status: "not-requested" },
+        { source: "satisfactory-state", status: "not-requested" },
       ],
       partial: false,
     });
@@ -235,12 +242,164 @@ describe("Satisfactory game profile", (): void => {
       sources: [
         { source: "satisfactory-lightweight", status: "ok" },
         { source: "satisfactory-health", status: "timeout" },
+        { source: "satisfactory-state", status: "not-requested" },
       ],
       warnings: [
         { code: "PARTIAL_RESULT" },
         { code: "SOURCE_TIMEOUT", source: "satisfactory-health" },
       ],
       partial: true,
+    });
+  });
+
+  it("calls QueryServerState with the token as a Bearer credential", async (): Promise<void> => {
+    const query = successful();
+    const calls: string[] = [];
+    const result = await queryWithDependencies(
+      { game: "satisfactory", host: "play.example.com", auth: { token: TOKEN } },
+      dependencies({
+        ...query,
+        httpExchange(options) {
+          const body = new TextDecoder().decode(options.body);
+          calls.push(body);
+          if (body.includes("HealthCheck")) {
+            expect(options.authorization).toBeUndefined();
+            return query.httpExchange?.(options) ?? Promise.reject(new Error("missing"));
+          }
+          expect(body).toBe('{"function":"QueryServerState"}');
+          expect(options).toMatchObject({
+            protocol: "https",
+            path: "/api/v1",
+            method: "POST",
+            tlsCertificatePolicy: "disabled",
+            authorization: `Bearer ${TOKEN}`,
+            target: { port: 7777 },
+          });
+          return Promise.resolve({
+            statusCode: 200,
+            data: STATE,
+            rttMs: 15,
+            address: options.address,
+            port: options.target.port,
+          });
+        },
+      }),
+    );
+    expect(calls).toHaveLength(2);
+    expect(result).toMatchObject({
+      ok: true,
+      server: { name: "Factory α", players: { online: 3, max: 8 } },
+      data: {
+        state: "playing",
+        health: "healthy",
+        game: {
+          sessionName: "Northern Forest",
+          techTier: 4,
+          activeSchematic: "Schematic_4-2",
+          gamePhase: "GP_Project_Assembly_Phase_1",
+          running: true,
+          paused: false,
+          durationSeconds: 86_400,
+          tickRate: 29.5,
+        },
+      },
+      sources: [
+        { source: "satisfactory-lightweight", status: "ok" },
+        { source: "satisfactory-health", status: "ok" },
+        { source: "satisfactory-state", status: "ok", rttMs: 15 },
+      ],
+      partial: false,
+    });
+    expect(JSON.stringify(result)).not.toContain(TOKEN);
+  });
+
+  it.each([401, 403])(
+    "fails with AUTH_FAILED when the token is rejected with %i",
+    async (status): Promise<void> => {
+      const query = successful();
+      const result = await queryWithDependencies(
+        { game: "satisfactory", host: "play.example.com", auth: { token: TOKEN } },
+        dependencies({
+          ...query,
+          httpExchange(options) {
+            if (new TextDecoder().decode(options.body).includes("HealthCheck")) {
+              return query.httpExchange?.(options) ?? Promise.reject(new Error("missing"));
+            }
+            return Promise.resolve({
+              statusCode: status,
+              data: new TextEncoder().encode('{"errorCode":"insufficient_scope"}'),
+              rttMs: 15,
+              address: options.address,
+              port: options.target.port,
+            });
+          },
+        }),
+      );
+      expect(result).toMatchObject({
+        ok: false,
+        error: {
+          code: "AUTH_FAILED",
+          message: "The Satisfactory server rejected the API token.",
+          source: "satisfactory-state",
+        },
+      });
+      expect(JSON.stringify(result)).not.toContain(TOKEN);
+    },
+  );
+
+  it("keeps the result partial when the game state is malformed or fails", async (): Promise<void> => {
+    const query = successful();
+    const result = await queryWithDependencies(
+      { game: "satisfactory", host: "play.example.com", auth: { token: TOKEN } },
+      dependencies({
+        ...query,
+        httpExchange(options) {
+          if (new TextDecoder().decode(options.body).includes("HealthCheck")) {
+            return query.httpExchange?.(options) ?? Promise.reject(new Error("missing"));
+          }
+          return Promise.resolve({
+            statusCode: 200,
+            data: new TextEncoder().encode('{"data":{"serverGameState":{"techTier":"4"}}}'),
+            rttMs: 15,
+            address: options.address,
+            port: options.target.port,
+          });
+        },
+      }),
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      partial: true,
+      sources: [
+        { source: "satisfactory-lightweight", status: "ok" },
+        { source: "satisfactory-health", status: "ok" },
+        { source: "satisfactory-state", status: "malformed" },
+      ],
+      warnings: [
+        { code: "PARTIAL_RESULT" },
+        { code: "SOURCE_MALFORMED", source: "satisfactory-state" },
+      ],
+    });
+    if (!result.ok || result.game !== "satisfactory") throw new Error("Expected success.");
+    expect(result.data.game).toBeUndefined();
+    expect(result.server.players).toBeUndefined();
+  });
+
+  it("does not send the token in summary mode", async (): Promise<void> => {
+    const query = successful();
+    const httpExchange = vi.fn(query.httpExchange);
+    const result = await queryWithDependencies(
+      { game: "satisfactory", host: "play.example.com", mode: "summary", auth: { token: TOKEN } },
+      dependencies({ ...query, httpExchange }),
+    );
+    expect(httpExchange).not.toHaveBeenCalled();
+    expect(result).toMatchObject({
+      ok: true,
+      sources: [
+        { source: "satisfactory-lightweight", status: "ok" },
+        { source: "satisfactory-health", status: "not-requested" },
+        { source: "satisfactory-state", status: "not-requested" },
+      ],
     });
   });
 

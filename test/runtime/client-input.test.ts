@@ -86,6 +86,18 @@ describe("query input boundary", (): void => {
       "an over-long password",
       { game: "palworld", host: "play.example.com", auth: { password: "a".repeat(1_025) } },
     ],
+    [
+      "a password for a token game",
+      { game: "satisfactory", host: "play.example.com", auth: { password: "x" } },
+    ],
+    [
+      "a token with a space",
+      { game: "satisfactory", host: "play.example.com", auth: { token: "a b" } },
+    ],
+    [
+      "a token with non-ASCII characters",
+      { game: "satisfactory", host: "play.example.com", auth: { token: "tökén" } },
+    ],
   ])("returns INVALID_INPUT for %s", async (_name, input): Promise<void> => {
     const dns = resolver();
     const result = await queryWithDependencies(untyped(input), { resolver: dns, now: () => 0 });

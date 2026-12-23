@@ -42,6 +42,7 @@ export type {
   QueryResult,
   QuerySuccess,
   RequiredAuthGameId,
+  TokenAuth,
 } from "./contracts/query.js";
 export { query, queryMany } from "./runtime/client.js";
 export type {
@@ -107,6 +108,7 @@ export type {
   EcoRawData,
   PalworldData,
   PalworldPlayer,
+  SatisfactoryGameState,
   VeinData,
   AvorionData,
   ProjectReclaimerData,

@@ -10,6 +10,15 @@ Satisfactory-specific facts from its dedicated-server status APIs.
 
 ## Properties
 
+### game?
+
+> `readonly` `optional` **game?**: [`SatisfactoryGameState`](SatisfactoryGameState.md)
+
+Game state from the token-authenticated `QueryServerState` call. Omitted without a token, in
+summary mode, while loading, or when that source fails.
+
+***
+
 ### health?
 
 > `readonly` `optional` **health?**: `"healthy"` \| `"slow"`

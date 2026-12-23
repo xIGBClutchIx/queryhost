@@ -73,7 +73,7 @@ Superseded decisions keep their number and original text so later references sta
 45. **Enforce controls at every trust boundary.** The private Railway API enforces target and resource safety; the public web service independently enforces client-level limits before forwarding.
 46. **Limit admissions and destinations.** Add bounded global and per-destination rolling windows, concurrency, cooldowns, queues, and hard protocol budgets.
 47. **Accept no credentials in the anonymous service.** RCON, administrator APIs, owner tokens, and mutations are out of scope.
-    - _Superseded in part (2.0):_ the library accepts per-game `auth` for fixed, read-only status calls (Palworld's REST API first), and query.host may forward it under the hosted rules in the 2.0 plan: no caching or coalescing of credentialed queries, nothing stored or logged, per-visitor failure limits, and no credentials through the MCP tools. RCON, command endpoints, and mutations remain out of scope. See Internals.md, "Credential boundary".
+    - _Superseded in part (2.0):_ the library accepts per-game `auth` for fixed, read-only status calls (Palworld's REST API and Satisfactory's `QueryServerState`), and query.host may forward it under the hosted rules in the 2.0 plan: no caching or coalescing of credentialed queries, nothing stored or logged, per-visitor failure limits, and no credentials through the MCP tools. RCON, command endpoints, and mutations remain out of scope. See Internals.md, "Credential boundary".
 48. **Fail closed on cost.** Keep the API private behind origin authentication, bounded API admission and queueing, Railway resource limits, usage alerts, and a hard spending limit. The public web boundary must reject excess callers before forwarding.
 
 ## Scope decisions
@@ -81,7 +81,8 @@ Superseded decisions keep their number and original text so later references sta
 49. **Prove a few protocol families first.** Initial profiles are Rust, Project Zomboid, 7 Days to Die, Minecraft Java, Minecraft Bedrock, and FiveM.
     - _Completed:_ those families are proven; the registry now has 44 entries: 43 named game profiles plus the generic A2S profile. Decision 7 still governs additions.
 50. **Use Satisfactory as a likely post-MVP extension.** Its public lightweight query is appropriate; authenticated administration is not.
-    - _Completed:_ Satisfactory is supported through its public lightweight query only.
+    - _Completed:_ Satisfactory is supported through its public lightweight query.
+    - _Updated (2.0):_ a caller's optional API token also enables the read-only `QueryServerState` call; management functions remain out of scope.
 51. **Defer credentialed Palworld APIs.** Public A2S support may be considered separately.
     - _Superseded:_ public A2S support shipped and was removed in December 2026, after Palworld servers stopped answering Steam queries. 2.0 brings Palworld back through its read-only REST endpoints with the server's admin password; see Internals.md, "Palworld REST profile invariants".
 52. **Do not build accounts, billing, alerts, persistent monitoring, saved servers, or organization features before demand exists.** Design clean seams, not unused systems.

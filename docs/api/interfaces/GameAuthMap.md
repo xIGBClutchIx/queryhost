@@ -15,3 +15,9 @@ result, error, or warning.
 ### palworld
 
 > `readonly` **palworld**: [`PasswordAuth`](PasswordAuth.md)
+
+***
+
+### satisfactory
+
+> `readonly` **satisfactory**: [`TokenAuth`](TokenAuth.md)

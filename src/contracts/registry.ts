@@ -517,6 +517,7 @@ export const GAME_REGISTRY: GameRegistry = freezeRegistry({
     name: "Satisfactory",
     protocol: "satisfactory",
     defaultPort: 7777,
+    auth: "optional",
     capabilities: {
       summary: "supported",
       players: "unsupported",
