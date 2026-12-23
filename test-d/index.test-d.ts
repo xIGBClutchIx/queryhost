@@ -337,6 +337,7 @@ if (rustResult.ok) {
   expectType<GameRawDataMap["rust"] | undefined>(rustResult.rawData);
 } else {
   expectType<QueryError>(rustResult.error);
+  expectType<GameId | undefined>(rustResult.error.actualGame);
   expectError(rustResult.data);
   expectError(rustResult.rawData);
 }

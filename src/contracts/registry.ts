@@ -109,6 +109,11 @@ export interface GameDefinition<G extends GameId = GameId> {
    * apart that share a protocol and port. Omitted for games that are not identified on Steam.
    */
   readonly steamAppId?: number;
+  /**
+   * Other App IDs this game's servers are seen advertising, such as a public test branch. A named
+   * query accepts them as the same game; `detect()` maps them to this game too.
+   */
+  readonly alternateSteamAppIds?: readonly number[];
   readonly capabilities: Readonly<Record<GameCapability, SupportLevel>>;
 }
 
@@ -385,6 +390,8 @@ export const GAME_REGISTRY: GameRegistry = freezeRegistry({
     name: "DayZ",
     protocol: "a2s",
     steamAppId: 221_100,
+    // DayZ Experimental servers advertise the experimental branch's App ID.
+    alternateSteamAppIds: Object.freeze([1_024_020]),
     defaultPort: 2302,
     defaultQueryPort: 2305,
     capabilities: {
@@ -512,6 +519,8 @@ export const GAME_REGISTRY: GameRegistry = freezeRegistry({
     name: "Counter-Strike 2",
     protocol: "a2s",
     steamAppId: 730,
+    // Servers still running the CS:GO legacy build advertise its App ID; CS2 servers send 730.
+    alternateSteamAppIds: Object.freeze([4_465_480]),
     defaultPort: 27015,
     capabilities: STEAM_A2S_CAPABILITIES,
   },

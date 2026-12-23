@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { GameDataMap, GameId } from "../../src/contracts/query.js";
 import { GAME_IDS, GAME_REGISTRY } from "../../src/contracts/registry.js";
 import { queryWithDependencies } from "../../src/runtime/client.js";
-import { dependencies, fixtureA2s } from "../helpers/a2s-profile.js";
+import { appIdOf, dependencies, fixtureA2s } from "../helpers/a2s-profile.js";
 
 /**
  * The `players` capability means "a player list can be returned". A game whose data contract has
@@ -52,7 +52,7 @@ describe("players capability", (): void => {
       const result = await queryWithDependencies(
         // Generic A2S has no default port, so every game gets an explicit query destination.
         { game, host: "play.example.com", port: 27_015, queryPort: 27_015 },
-        dependencies(await fixtureA2s("steam-query-port")),
+        dependencies(await fixtureA2s("steam-query-port", appIdOf(game))),
       );
       if (!result.ok) {
         throw new Error(`Expected ${game} to answer the A2S fixture.`);

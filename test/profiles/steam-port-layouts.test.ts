@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { A2sExchangeDependencies } from "../../src/protocols/a2s/network.js";
 import { queryWithDependencies } from "../../src/runtime/client.js";
 import type { UdpCollectionResult } from "../../src/transports/udp.js";
-import { dependencies, fixtureA2s } from "../helpers/a2s-profile.js";
+import { appIdOf, dependencies, fixtureA2s } from "../helpers/a2s-profile.js";
 import { packetA2s, playersPacket, rulesPacket, sourceInfoPacket } from "../helpers/a2s-packets.js";
 import { MetadataWriter, metadataPages } from "../helpers/bohemia-pages.js";
 
@@ -25,7 +25,7 @@ const PORT_LAYOUTS = [
 
 describe.each(PORT_LAYOUTS)("%s game profile", (game, alias, customPort, expected): void => {
   it("resolves its alias and follows the game's query-port rule", async (): Promise<void> => {
-    const base = await fixtureA2s("steam-query-port");
+    const base = await fixtureA2s("steam-query-port", appIdOf(game));
     const ports: number[] = [];
     const a2s: A2sExchangeDependencies = {
       collect(options): Promise<UdpCollectionResult> {
@@ -62,7 +62,7 @@ describe.each(PORT_LAYOUTS.filter(([game]) => game !== "enshrouded"))(
     it("merges Player and raw Rules", async (): Promise<void> => {
       const result = await queryWithDependencies(
         { game, host: "play.example.com" },
-        dependencies(await fixtureA2s("steam-query-port")),
+        dependencies(await fixtureA2s("steam-query-port", appIdOf(game))),
       );
 
       expect(result).toMatchObject({
@@ -79,7 +79,7 @@ describe.each(PORT_LAYOUTS.filter(([game]) => game !== "enshrouded"))(
 describe("enshrouded full query", (): void => {
   it("merges Player and skips Rules, which the server never answers", async (): Promise<void> => {
     const requested: number[] = [];
-    const base = await fixtureA2s("steam-query-port");
+    const base = await fixtureA2s("steam-query-port", appIdOf("enshrouded"));
     const result = await queryWithDependencies(
       { game: "enshrouded", host: "play.example.com" },
       dependencies({

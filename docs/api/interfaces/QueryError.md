@@ -10,9 +10,18 @@ Stable public failure information; implementation exceptions are never exposed h
 
 ## Properties
 
+### actualGame?
+
+> `readonly` `optional` **actualGame?**: keyof GameDataMap
+
+With `WRONG_GAME`, the registered game whose Steam App ID the server advertised, when exactly
+one matches. Omitted when the advertised game is not registered or is ambiguous.
+
+***
+
 ### code
 
-> `readonly` **code**: `"ABORTED"` \| `"CONNECTION_FAILED"` \| `"DNS_FAILED"` \| `"INTERNAL_ERROR"` \| `"INVALID_INPUT"` \| `"MALFORMED_RESPONSE"` \| `"RESPONSE_TOO_LARGE"` \| `"TARGET_BLOCKED"` \| `"TIMEOUT"`
+> `readonly` **code**: `"ABORTED"` \| `"CONNECTION_FAILED"` \| `"DNS_FAILED"` \| `"INTERNAL_ERROR"` \| `"INVALID_INPUT"` \| `"MALFORMED_RESPONSE"` \| `"RESPONSE_TOO_LARGE"` \| `"TARGET_BLOCKED"` \| `"TIMEOUT"` \| `"WRONG_GAME"`
 
 ***
 

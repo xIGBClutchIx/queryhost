@@ -110,6 +110,7 @@ describe("result vocabulary", () => {
       "RESPONSE_TOO_LARGE",
       "TARGET_BLOCKED",
       "TIMEOUT",
+      "WRONG_GAME",
     ]);
     expect(DETECT_ERROR_CODES).toEqual([
       "ABORTED",

@@ -103,13 +103,18 @@ describe("game registry", () => {
   it("gives every named A2S game a distinct Steam App ID for detection", () => {
     const appIds = new Map<number, string>();
     for (const game of GAME_IDS) {
-      const { protocol, steamAppId } = GAME_REGISTRY[game];
+      const { protocol, steamAppId, alternateSteamAppIds = [] } = GAME_REGISTRY[game];
       const named = game !== "a2s" && (protocol === "a2s" || protocol === "a2s-unreal");
       expect(steamAppId !== undefined).toBe(named);
-      if (steamAppId !== undefined) {
-        expect(Number.isSafeInteger(steamAppId) && steamAppId > 0).toBe(true);
-        expect(appIds.get(steamAppId)).toBeUndefined();
-        appIds.set(steamAppId, game);
+      if (steamAppId === undefined) {
+        expect(alternateSteamAppIds).toEqual([]);
+        continue;
+      }
+      // Alternates share the primary ID's namespace, so no two games can claim one App ID.
+      for (const appId of [steamAppId, ...alternateSteamAppIds]) {
+        expect(Number.isSafeInteger(appId) && appId > 0).toBe(true);
+        expect(appIds.get(appId)).toBeUndefined();
+        appIds.set(appId, game);
       }
     }
     expect(GAME_REGISTRY.rust.steamAppId).toBe(252_490);

@@ -51,7 +51,12 @@ import { TcpTransportError } from "../transports/tcp.js";
 import { HttpTransportError } from "../transports/http.js";
 import { A2sProtocolError } from "../protocols/a2s/errors.js";
 import type { A2sExchangeDependencies } from "../protocols/a2s/network.js";
-import type { A2sProfileObserver, A2sProfileOptions } from "../profiles/a2s.js";
+import {
+  A2sWrongGameError,
+  type A2sProfileObserver,
+  type A2sProfileOptions,
+} from "../profiles/a2s.js";
+import { gamesForSteamApp } from "../profiles/steam-app.js";
 import { MinecraftJavaProtocolError } from "../protocols/minecraft-java/errors.js";
 import { MinecraftBedrockProtocolError } from "../protocols/minecraft-bedrock/errors.js";
 import type { MinecraftBedrockPingDependencies } from "../protocols/minecraft-bedrock/ping.js";
@@ -461,6 +466,26 @@ async function pinnedTarget(
   return resolveTarget(targetInput, scope, resolver);
 }
 
+/** Named A2S games confirm the advertised App ID; the generic profile has none to compare. */
+function expectedSteamApp(game: GameId): Pick<A2sProfileOptions, "expectedSteamGame"> {
+  return GAME_REGISTRY[game].steamAppId === undefined ? {} : { expectedSteamGame: game };
+}
+
+/** Names the one registered game the server's App ID points to, when exactly one matches. */
+function wrongGameError(error: A2sWrongGameError): QueryError {
+  const matches = gamesForSteamApp(error.advertised);
+  const actualGame = matches.length === 1 ? matches[0] : undefined;
+  return {
+    code: "WRONG_GAME",
+    message:
+      actualGame === undefined
+        ? error.message
+        : `The server advertises ${GAME_REGISTRY[actualGame].name}, not the requested game.`,
+    source: "a2s-info",
+    ...(actualGame === undefined ? {} : { actualGame }),
+  };
+}
+
 function a2sProfileRunner<G extends GameId>(
   queryProfile: (options: A2sProfileOptions) => Promise<GameProfileResult<G>>,
 ): (options: ProfileRunOptions) => Promise<GameProfileResult<G>> {
@@ -470,6 +495,7 @@ function a2sProfileRunner<G extends GameId>(
       target: await pinnedTarget(options.input, options.scope, options.resolver),
       mode: options.mode,
       observer: options.observer,
+      ...expectedSteamApp(options.input.game),
       ...(options.dependencies.a2s === undefined ? {} : { a2s: options.dependencies.a2s }),
     });
 }
@@ -675,6 +701,9 @@ function mapQueryError(error: Error, trace: SourceTrace): QueryError | undefined
   }
   if (error instanceof A2sProtocolError) {
     return a2sProtocolError(error);
+  }
+  if (error instanceof A2sWrongGameError) {
+    return wrongGameError(error);
   }
   if (error instanceof MinecraftJavaProtocolError) {
     return minecraftJavaProtocolError(error);

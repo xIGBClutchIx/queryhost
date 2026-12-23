@@ -23,13 +23,16 @@ describe("shared Steam A2S Info fields", (): void => {
   });
 
   it("keeps only the App ID bits of a mod game ID", async (): Promise<void> => {
-    const result = await summary(sourceInfoPacket({ appId: 4000, gameId: (1n << 56n) | 4000n }));
+    const result = await summary(
+      sourceInfoPacket({ appId: 242_760 & 0xffff, gameId: (1n << 56n) | 242_760n }),
+    );
 
-    expect(result).toMatchObject({ ok: true, data: { appId: 4000 } });
+    expect(result).toMatchObject({ ok: true, data: { appId: 242_760 } });
   });
 
   it("falls back to the 16-bit App ID and omits absent extra data", async (): Promise<void> => {
-    const result = await summary(sourceInfoPacket({ appId: 45_000 }));
+    // The 16-bit field keeps only The Forest's low bits.
+    const result = await summary(sourceInfoPacket({ appId: 242_760 & 0xffff }));
 
     if (!result.ok) {
       throw new Error("Expected a successful query.");
@@ -41,7 +44,7 @@ describe("shared Steam A2S Info fields", (): void => {
       serverType: "dedicated",
       environment: "linux",
       vac: false,
-      appId: 45_000,
+      appId: 242_760 & 0xffff,
     });
   });
 

@@ -1,5 +1,7 @@
 /** Shared normalized public contracts used by every game profile. */
 
+import type { GameId } from "./query.js";
+
 /** Controls whether a profile performs only its primary query or optional enrichment work too. */
 export type QueryMode = "summary" | "full";
 
@@ -232,6 +234,7 @@ export const QUERY_ERROR_CODES: readonly [
   "RESPONSE_TOO_LARGE",
   "TARGET_BLOCKED",
   "TIMEOUT",
+  "WRONG_GAME",
 ] = Object.freeze([
   "ABORTED",
   "CONNECTION_FAILED",
@@ -242,6 +245,7 @@ export const QUERY_ERROR_CODES: readonly [
   "RESPONSE_TOO_LARGE",
   "TARGET_BLOCKED",
   "TIMEOUT",
+  "WRONG_GAME",
 ] as const);
 
 /** Stable failure codes suitable for programmatic branching. */
@@ -252,6 +256,11 @@ export interface QueryError {
   readonly code: QueryErrorCode;
   readonly message: string;
   readonly source?: QuerySourceName;
+  /**
+   * With `WRONG_GAME`, the registered game whose Steam App ID the server advertised, when exactly
+   * one matches. Omitted when the advertised game is not registered or is ambiguous.
+   */
+  readonly actualGame?: GameId;
 }
 
 /** What each {@link QueryErrorCode} means and the typical response, in declaration order. */
@@ -291,5 +300,9 @@ export const QUERY_ERROR_GUIDANCE: Readonly<Record<QueryErrorCode, CodeGuidance>
   TIMEOUT: codeGuidance(
     "The required source did not answer before the query deadline.",
     "Retry with backoff, or raise timeoutMs.",
+  ),
+  WRONG_GAME: codeGuidance(
+    "The server answered, but advertises a different game than the one requested.",
+    "Check the port; query actualGame instead when it is set.",
   ),
 });

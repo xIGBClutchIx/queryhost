@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { A2sExchangeDependencies } from "../../src/protocols/a2s/network.js";
 import { queryWithDependencies } from "../../src/runtime/client.js";
 import { UdpTransportError, type UdpCollectionResult } from "../../src/transports/udp.js";
-import { dependencies, fixtureA2s, packetType } from "../helpers/a2s-profile.js";
+import { appIdOf, dependencies, fixtureA2s, packetType } from "../helpers/a2s-profile.js";
 
 const SOURCE_ENGINE_GAMES = [
   ["counter-strike-2", "cs2", "Counter-Strike 2"],
@@ -18,7 +18,7 @@ describe.each(SOURCE_ENGINE_GAMES)("%s game profile", (game, alias, gameName): v
   it("merges Info, Player, and raw Rules from the game port", async (): Promise<void> => {
     const result = await queryWithDependencies(
       { game: alias, host: "play.example.com" },
-      dependencies(await fixtureA2s("source-engine")),
+      dependencies(await fixtureA2s("source-engine", appIdOf(game))),
     );
 
     expect(result).toEqual({
@@ -39,7 +39,7 @@ describe.each(SOURCE_ENGINE_GAMES)("%s game profile", (game, alias, gameName): v
         serverType: "dedicated",
         environment: "linux",
         vac: true,
-        appId: 440,
+        appId: appIdOf(game),
         gamePort: 27_015,
         tags: ["alltalk", "payload", "increased_maxplayers"],
         sourceTv: { port: 27_020, name: "QueryHost TV" },
@@ -77,7 +77,7 @@ describe.each(SOURCE_ENGINE_GAMES)("%s game profile", (game, alias, gameName): v
   });
 
   it("names the game in warnings when an optional source fails", async (): Promise<void> => {
-    const base = await fixtureA2s("source-engine");
+    const base = await fixtureA2s("source-engine", appIdOf(game));
     const a2s: A2sExchangeDependencies = {
       collect(options): Promise<UdpCollectionResult> {
         return packetType(options) === 0x56
@@ -110,7 +110,7 @@ describe.each(SOURCE_ENGINE_GAMES)("%s game profile", (game, alias, gameName): v
   });
 
   it("queries the game port, defaulting to 27015", async (): Promise<void> => {
-    const base = await fixtureA2s("source-engine");
+    const base = await fixtureA2s("source-engine", appIdOf(game));
     const ports: number[] = [];
     const a2s: A2sExchangeDependencies = {
       collect(options): Promise<UdpCollectionResult> {
