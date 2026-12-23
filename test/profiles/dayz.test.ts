@@ -16,7 +16,7 @@ describe("DayZ game profile", (): void => {
       },
     };
     const result = await queryWithDependencies(
-      { game: "dayz", host: "play.example.com" },
+      { game: "dayz", host: "play.example.com", raw: true },
       dependencies(a2s),
     );
 
@@ -101,15 +101,15 @@ describe("DayZ game profile", (): void => {
       },
     };
     await queryWithDependencies(
-      { game: "dayz", host: "play.example.com", mode: "summary" },
+      { game: "dayz", host: "play.example.com", raw: true, mode: "summary" },
       dependencies(a2s),
     );
     await queryWithDependencies(
-      { game: "dayz", host: "play.example.com", port: 2402, mode: "summary" },
+      { game: "dayz", host: "play.example.com", raw: true, port: 2402, mode: "summary" },
       dependencies(a2s),
     );
     await queryWithDependencies(
-      { game: "dayz", host: "play.example.com", queryPort: 27_016, mode: "summary" },
+      { game: "dayz", host: "play.example.com", raw: true, queryPort: 27_016, mode: "summary" },
       dependencies(a2s),
     );
 

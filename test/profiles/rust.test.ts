@@ -96,7 +96,7 @@ function dependencies(
 describe("Rust game profile", (): void => {
   it("merges the full fixture into typed common and Rust-specific data", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "rust", host: "PLAY.EXAMPLE.COM." },
+      { game: "rust", host: "PLAY.EXAMPLE.COM.", raw: true },
       dependencies(await successfulA2s()),
     );
 
@@ -161,7 +161,7 @@ describe("Rust game profile", (): void => {
     };
 
     const result = await queryWithDependencies(
-      { game: "rust", host: "play.example.com", mode: "full" },
+      { game: "rust", host: "play.example.com", raw: true, mode: "full" },
       dependencies(a2s),
     );
 
@@ -207,7 +207,7 @@ describe("Rust game profile", (): void => {
     };
 
     const result = await queryWithDependencies(
-      { game: "rust", host: "play.example.com" },
+      { game: "rust", host: "play.example.com", raw: true },
       dependencies(a2s),
     );
 
@@ -224,7 +224,7 @@ describe("Rust game profile", (): void => {
     const collect = vi.fn((options: UdpCollectionOptions) => base.collect(options));
 
     const result = await queryWithDependencies(
-      { game: "rust", host: "play.example.com", mode: "summary" },
+      { game: "rust", host: "play.example.com", raw: true, mode: "summary" },
       dependencies({ collect }),
     );
 
@@ -247,6 +247,17 @@ describe("Rust game profile", (): void => {
     expect(result.rawData).toBeUndefined();
   });
 
+  it("omits rawData unless the caller opts in with raw: true", async (): Promise<void> => {
+    for (const raw of [undefined, false] as const) {
+      const result = await queryWithDependencies(
+        { game: "rust", host: "play.example.com", ...(raw === undefined ? {} : { raw }) },
+        dependencies(await successfulA2s()),
+      );
+      expect(result.ok).toBe(true);
+      expect(result).not.toHaveProperty("rawData");
+    }
+  });
+
   it("returns a required-source failure with stable provenance", async (): Promise<void> => {
     const a2s: A2sExchangeDependencies = {
       collect(options): Promise<UdpCollectionResult> {
@@ -255,7 +266,7 @@ describe("Rust game profile", (): void => {
     };
 
     const result = await queryWithDependencies(
-      { game: "rust", host: "play.example.com" },
+      { game: "rust", host: "play.example.com", raw: true },
       dependencies(a2s),
     );
 
@@ -305,6 +316,7 @@ describe("Rust game profile", (): void => {
       {
         game: "rust",
         host: "play.example.com",
+        raw: true,
         port: 28_015,
         queryPort: 30_000,
         mode: "summary",
@@ -312,11 +324,11 @@ describe("Rust game profile", (): void => {
       dependencies(a2s),
     );
     await queryWithDependencies(
-      { game: "rust", host: "play.example.com", mode: "summary" },
+      { game: "rust", host: "play.example.com", raw: true, mode: "summary" },
       dependencies(a2s),
     );
     await queryWithDependencies(
-      { game: "rust", host: "play.example.com", port: 29_015, mode: "summary" },
+      { game: "rust", host: "play.example.com", raw: true, port: 29_015, mode: "summary" },
       dependencies(a2s),
     );
 
@@ -341,7 +353,7 @@ describe("Rust game profile", (): void => {
     ]);
 
     const result = await queryWithDependencies(
-      { game: "rust", host: "play.example.com" },
+      { game: "rust", host: "play.example.com", raw: true },
       dependencies(a2s, dns),
     );
 
@@ -355,7 +367,7 @@ describe("Rust game profile", (): void => {
     const dns = resolver();
 
     const result = await queryWithDependencies(
-      { game: "rust", host: "play.example.com", signal: controller.signal },
+      { game: "rust", host: "play.example.com", raw: true, signal: controller.signal },
       { resolver: dns, now: clock(10, 11) },
     );
 
@@ -378,7 +390,7 @@ describe("Rust game profile", (): void => {
         },
       };
       const pending = queryWithDependencies(
-        { game: "rust", host: "play.example.com", timeoutMs: 100 },
+        { game: "rust", host: "play.example.com", raw: true, timeoutMs: 100 },
         dependencies(a2s, resolver(), clock(0, 100)),
       );
 
@@ -400,7 +412,7 @@ describe("Rust game profile", (): void => {
   it("rejects invalid public budgets without allocating network work", async (): Promise<void> => {
     const dns = resolver();
     const result = await queryWithDependencies(
-      { game: "rust", host: "play.example.com", timeoutMs: 30_001 },
+      { game: "rust", host: "play.example.com", raw: true, timeoutMs: 30_001 },
       { resolver: dns, now: clock(10, 12) },
     );
 

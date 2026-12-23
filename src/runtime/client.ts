@@ -190,7 +190,10 @@ function createProfileRunner<G extends GameId>(
           game,
           server: profile.server,
           data: profile.data,
-          ...(profile.rawData === undefined ? {} : { rawData: profile.rawData }),
+          // Raw data is opt-in diagnostics, so profiles still decode it but results drop it.
+          ...(options.input.raw !== true || profile.rawData === undefined
+            ? {}
+            : { rawData: profile.rawData }),
           sources: profile.sources,
           partial: profile.partial,
           warnings: profile.warnings,
@@ -419,8 +422,10 @@ function validateInput(input: QueryInput): void {
   const host: string | number | object | null | undefined = input.host;
   const signal: AbortSignal | string | object | null | undefined = input.signal;
   const onSource: QueryInput["onSource"] | string | object | null = input.onSource;
+  const raw: boolean | string | number | object | null | undefined = input.raw;
   if (
     typeof host !== "string" ||
+    (raw !== undefined && typeof raw !== "boolean") ||
     (signal !== undefined && !(signal instanceof AbortSignal)) ||
     (onSource !== undefined && typeof onSource !== "function")
   ) {

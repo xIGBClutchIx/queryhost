@@ -68,7 +68,7 @@ True when the profile produced a usable result but requested enrichment remained
 
 > `readonly` `optional` **rawData?**: [`GameRawDataMap`](GameRawDataMap.md)\[`G`\]
 
-Untouched protocol fields, kept separate from normalized data.
+Untouched protocol fields, kept separate from normalized data; present only with `raw: true`.
 
 ***
 

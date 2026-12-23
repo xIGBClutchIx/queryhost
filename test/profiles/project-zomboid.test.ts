@@ -8,7 +8,7 @@ import { dependencies, fixtureA2s, packetType } from "../helpers/a2s-profile.js"
 describe("Project Zomboid game profile", (): void => {
   it("merges independent Info, Player, and Rules fixtures", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "project-zomboid", host: "play.example.com" },
+      { game: "project-zomboid", host: "play.example.com", raw: true },
       dependencies(await fixtureA2s("project-zomboid")),
     );
 
@@ -72,7 +72,7 @@ describe("Project Zomboid game profile", (): void => {
       },
     };
     const result = await queryWithDependencies(
-      { game: "project-zomboid", host: "play.example.com" },
+      { game: "project-zomboid", host: "play.example.com", raw: true },
       dependencies(a2s),
     );
 
@@ -102,11 +102,17 @@ describe("Project Zomboid game profile", (): void => {
       },
     };
     await queryWithDependencies(
-      { game: "project-zomboid", host: "play.example.com", mode: "summary" },
+      { game: "project-zomboid", host: "play.example.com", raw: true, mode: "summary" },
       dependencies(a2s),
     );
     await queryWithDependencies(
-      { game: "project-zomboid", host: "play.example.com", queryPort: 17_000, mode: "summary" },
+      {
+        game: "project-zomboid",
+        host: "play.example.com",
+        raw: true,
+        queryPort: 17_000,
+        mode: "summary",
+      },
       dependencies(a2s),
     );
     expect(ports).toEqual([16_261, 17_000]);

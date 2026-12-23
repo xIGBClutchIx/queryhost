@@ -18,6 +18,8 @@ export interface QueryCommandOptions {
   readonly timeoutMs?: number;
   /** Print single-line JSON instead of indented JSON. */
   readonly compact: boolean;
+  /** Include untouched protocol fields as `rawData`; omitted when the flag is absent. */
+  readonly raw?: true;
 }
 
 /** Complete parse outcome; CLI errors never throw parser implementation details. */
@@ -28,14 +30,18 @@ export type QueryCommandParseResult =
   | { readonly kind: "error"; readonly message: string };
 
 type ValueFlag = "--mode" | "--query-port" | "--timeout";
-type SwitchFlag = "--compact" | "--list-games";
+type SwitchFlag = "--compact" | "--list-games" | "--raw";
 
 const VALUE_FLAGS: ReadonlySet<string> = new Set<ValueFlag>([
   "--mode",
   "--query-port",
   "--timeout",
 ]);
-const SWITCH_FLAGS: ReadonlySet<string> = new Set<SwitchFlag>(["--compact", "--list-games"]);
+const SWITCH_FLAGS: ReadonlySet<string> = new Set<SwitchFlag>([
+  "--compact",
+  "--list-games",
+  "--raw",
+]);
 const HELP_FLAGS: ReadonlySet<string> = new Set(["-h", "--help"]);
 
 interface ParsedFlags {
@@ -44,6 +50,7 @@ interface ParsedFlags {
   timeoutMs?: number;
   compact?: true;
   listGames?: true;
+  raw?: true;
 }
 
 function error(message: string): QueryCommandParseResult {
@@ -158,6 +165,10 @@ export function parseQueryArguments(args: readonly string[]): QueryCommandParseR
       flags.listGames = true;
       continue;
     }
+    if (argument === "--raw") {
+      flags.raw = true;
+      continue;
+    }
     if (!isValueFlag(argument)) {
       return error(`Unsupported option: ${argument}`);
     }
@@ -178,7 +189,8 @@ export function parseQueryArguments(args: readonly string[]): QueryCommandParseR
       positional.length > 0 ||
       flags.mode !== undefined ||
       flags.queryPort !== undefined ||
-      flags.timeoutMs !== undefined
+      flags.timeoutMs !== undefined ||
+      flags.raw !== undefined
     ) {
       return error("--list-games accepts only --compact.");
     }
@@ -192,6 +204,9 @@ export function parseQueryArguments(args: readonly string[]): QueryCommandParseR
   const host = positional[1];
   if (gameInput === undefined || (gameInput !== "auto" && !isGameInputId(gameInput))) {
     return error(`Unsupported game: ${gameInput ?? "(missing)"}`);
+  }
+  if (gameInput === "auto" && flags.raw !== undefined) {
+    return error("--raw cannot be combined with auto.");
   }
   if (gameInput === "auto" && flags.queryPort !== undefined) {
     return error("--query-port cannot be combined with auto; pass the port to try instead.");
@@ -239,6 +254,7 @@ export function parseQueryArguments(args: readonly string[]): QueryCommandParseR
       ...(flags.mode === undefined ? {} : { mode: flags.mode }),
       ...(flags.timeoutMs === undefined ? {} : { timeoutMs: flags.timeoutMs }),
       compact,
+      ...(flags.raw === undefined ? {} : { raw: flags.raw }),
     },
   };
 }

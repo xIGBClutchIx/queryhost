@@ -325,6 +325,9 @@ if (isGameId(candidate)) {
   expectType<GameId>(candidate);
 }
 
+expectType<boolean | undefined>(rustInput.raw);
+expectNotAssignable<QueryInput<"rust">>({ game: "rust", host: "play.example.com", raw: "yes" });
+
 declare const rustResult: QueryResult<"rust">;
 if (rustResult.ok) {
   expectType<RustData>(rustResult.data);

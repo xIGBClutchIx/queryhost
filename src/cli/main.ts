@@ -27,6 +27,7 @@ Options:
   --mode <full|summary>  Query all sources or only the required summary (default: full)
   --query-port <port>    Override the query port derived from the game port
   --timeout <ms>         Global deadline from 1 through 30000 (default: 5000)
+  --raw                  Include untouched protocol fields as rawData
   --compact              Print single-line JSON
   --list-games           Print every game ID with its name and aliases
   -h, --help             Show this help
@@ -125,6 +126,7 @@ export async function runCli(
       ...common,
       game: options.game,
       ...(options.queryPort === undefined ? {} : { queryPort: options.queryPort }),
+      ...(options.raw === undefined ? {} : { raw: options.raw }),
     };
     const result = await environment.query(input);
     environment.stdout(json(result, options.compact));

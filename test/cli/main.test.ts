@@ -91,6 +91,14 @@ describe("queryhost command runner", (): void => {
     expect(result.query.mock.calls[0]?.[0]).not.toHaveProperty("queryPort");
   });
 
+  it("passes raw: true only with --raw", async (): Promise<void> => {
+    const withRaw = await run(["rust", "play.example.com", "--raw"]);
+    expect(withRaw.query).toHaveBeenCalledWith(expect.objectContaining({ raw: true }));
+
+    const without = await run(["rust", "play.example.com"]);
+    expect(without.query.mock.calls[0]?.[0]).not.toHaveProperty("raw");
+  });
+
   it("prints help on stdout and exits 0", async (): Promise<void> => {
     const result = await run(["-h"]);
 

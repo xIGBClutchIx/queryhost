@@ -303,6 +303,11 @@ export type QueryInput<G extends GameInputId = GameInputId> = {
    * the callback are ignored and never change the result.
    */
   readonly onSource?: (event: QuerySourceEvent) => void;
+  /**
+   * Include `rawData`, the untouched protocol fields, on success. Omitted or `false` leaves it out.
+   * Raw data is diagnostic and its contents are not covered by semantic versioning.
+   */
+  readonly raw?: boolean;
 } & (CanonicalGameId<G> extends "a2s"
   ? {
       /** Actual A2S query destination; generic A2S has no inferred default. */
@@ -332,7 +337,7 @@ export interface QuerySuccess<G extends GameId> extends QueryResultBase<G> {
   readonly server: ServerInfo;
   /** Data whose type is selected by the literal `game` identifier. */
   readonly data: GameDataMap[G];
-  /** Untouched protocol fields, kept separate from normalized data. */
+  /** Untouched protocol fields, kept separate from normalized data; present only with `raw: true`. */
   readonly rawData?: GameRawDataMap[G];
   /** True when the profile produced a usable result but requested enrichment remained incomplete. */
   readonly partial: boolean;

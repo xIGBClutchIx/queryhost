@@ -56,7 +56,7 @@ describe("Eco game profile", (): void => {
       return Promise.resolve(response(options, FIXTURE));
     };
     const result = await queryWithDependencies(
-      { game: "eco", host: "play.example.com" },
+      { game: "eco", host: "play.example.com", raw: true },
       dependencies({ exchange }),
     );
 
@@ -127,11 +127,11 @@ describe("Eco game profile", (): void => {
       return Promise.resolve(response(options, '{"Info":{}}'));
     };
     await queryWithDependencies(
-      { game: "eco", host: "play.example.com", port: 4000 },
+      { game: "eco", host: "play.example.com", raw: true, port: 4000 },
       dependencies({ exchange }),
     );
     await queryWithDependencies(
-      { game: "eco", host: "play.example.com", port: 4000, queryPort: 8080 },
+      { game: "eco", host: "play.example.com", raw: true, port: 4000, queryPort: 8080 },
       dependencies({ exchange }),
     );
     expect(ports).toEqual([4001, 8080]);
@@ -139,7 +139,7 @@ describe("Eco game profile", (): void => {
 
   it("reports a liveness-only page without invented fields", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "eco", host: "play.example.com" },
+      { game: "eco", host: "play.example.com", raw: true },
       dependencies({
         exchange: (options) => Promise.resolve(response(options, '{"Info":{}}')),
       }),
@@ -157,7 +157,7 @@ describe("Eco game profile", (): void => {
         : Promise.resolve(response(options, FIXTURE));
     };
     const result = await queryWithDependencies(
-      { game: "eco", host: "play.example.com" },
+      { game: "eco", host: "play.example.com", raw: true },
       dependencies({ exchange }, resolver([PUBLIC_ADDRESS, SECOND_ADDRESS])),
     );
     expect(result.ok).toBe(true);
@@ -196,7 +196,7 @@ describe("Eco game profile", (): void => {
     "fails with a stable error for %s",
     async (_label, exchange, code, status): Promise<void> => {
       const result = await queryWithDependencies(
-        { game: "eco", host: "play.example.com" },
+        { game: "eco", host: "play.example.com", raw: true },
         dependencies({ exchange }),
       );
       expect(result).toMatchObject({

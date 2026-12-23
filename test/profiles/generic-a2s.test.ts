@@ -9,7 +9,7 @@ import { dependencies, fixtureA2s } from "../helpers/a2s-profile.js";
 describe("generic A2S profile", (): void => {
   it("returns common protocol facts, optional players, and raw rules", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "a2s", host: "play.example.com", port: 27_015 },
+      { game: "a2s", host: "play.example.com", raw: true, port: 27_015 },
       dependencies(await fixtureA2s("rust")),
     );
 
@@ -44,7 +44,7 @@ describe("generic A2S profile", (): void => {
 
   it("restores the full App ID and keeps the Steam game ID as text", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "a2s", host: "play.example.com", port: 27_015, mode: "summary" },
+      { game: "a2s", host: "play.example.com", raw: true, port: 27_015, mode: "summary" },
       dependencies(packetA2s({ info: sourceInfoPacket({ appId: 55_882, gameId: 252_490n }) })),
     );
 
@@ -53,7 +53,7 @@ describe("generic A2S profile", (): void => {
 
   it("requires the caller to supply the A2S query port", async (): Promise<void> => {
     const result = await queryWithDependencies(
-      { game: "a2s", host: "play.example.com" },
+      { game: "a2s", host: "play.example.com", raw: true },
       dependencies(await fixtureA2s("rust")),
     );
 
@@ -80,7 +80,7 @@ describe("generic A2S profile", (): void => {
     const startedMs = performance.now();
 
     const result = await queryWithDependencies(
-      { game: "a2s", host: "play.example.com", port: 27_015 },
+      { game: "a2s", host: "play.example.com", raw: true, port: 27_015 },
       dependencies(
         {
           collect(options): Promise<UdpCollectionResult> {
