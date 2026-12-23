@@ -296,6 +296,11 @@ export interface PasswordAuth {
   readonly password: string;
 }
 
+/** An API token, as Satisfactory's `server.GenerateAPIToken` console command prints it. */
+export interface TokenAuth {
+  readonly token: string;
+}
+
 /**
  * Credentials each credentialed game accepts through `auth`. They are sent only to the validated
  * query destination for that query's fixed, read-only status requests, and never appear in a
@@ -303,6 +308,7 @@ export interface PasswordAuth {
  */
 export interface GameAuthMap {
   readonly palworld: PasswordAuth;
+  readonly satisfactory: TokenAuth;
 }
 
 /** Games whose status interface answers nothing without `auth`. */

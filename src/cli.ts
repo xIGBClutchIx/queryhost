@@ -21,6 +21,9 @@ try {
     ...(process.env["QUERYHOST_PASSWORD"] === undefined
       ? {}
       : { password: process.env["QUERYHOST_PASSWORD"] }),
+    ...(process.env["QUERYHOST_TOKEN"] === undefined
+      ? {}
+      : { token: process.env["QUERYHOST_TOKEN"] }),
   });
 } catch {
   process.stderr.write("QueryHost could not complete the command.\n");

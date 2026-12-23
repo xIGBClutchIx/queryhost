@@ -40,7 +40,8 @@ Options:
 
 Environment:
   QUERYHOST_PASSWORD     Server password for games that need one (Palworld's admin password).
-                         Read only from the environment, never printed.
+  QUERYHOST_TOKEN        API token for games that take one (Satisfactory's server.GenerateAPIToken).
+                         Credentials are read only from the environment and never printed.
 
 Examples:
   queryhost a2s play.example.com 27015
@@ -80,6 +81,24 @@ export interface CliEnvironment {
    * Never read from arguments, which other local users and shell history can see.
    */
   readonly password?: string;
+  /** `QUERYHOST_TOKEN` from the environment, sent as `auth` to games that take an API token. */
+  readonly token?: string;
+}
+
+/** Builds `auth` for the game from whichever credential it takes, when one is set. */
+function cliAuth(game: QueryInput["game"], environment: CliEnvironment): QueryInput["auth"] {
+  const canonical = canonicalGameId(game);
+  if (GAME_REGISTRY[canonical].auth === undefined) {
+    return undefined;
+  }
+  if (canonical === "satisfactory") {
+    return environment.token === undefined || environment.token === ""
+      ? undefined
+      : { token: environment.token };
+  }
+  return environment.password === undefined || environment.password === ""
+    ? undefined
+    : { password: environment.password };
 }
 
 /** One `--list-games` row. */
@@ -137,17 +156,14 @@ export async function runCli(
     environment.stdout(json(detected, options.compact));
     ok = detected.ok && detected.result.ok;
   } else {
+    const auth = cliAuth(options.game, environment);
     // The parser guarantees generic A2S a port and never gives it a query port.
     const input: QueryInput = {
       ...common,
       game: options.game,
       ...(options.queryPort === undefined ? {} : { queryPort: options.queryPort }),
       ...(options.raw === undefined ? {} : { raw: options.raw }),
-      ...(environment.password === undefined ||
-      environment.password === "" ||
-      GAME_REGISTRY[options.game].auth === undefined
-        ? {}
-        : { auth: { password: environment.password } }),
+      ...(auth === undefined ? {} : { auth }),
     };
     const result = await environment.query(input);
     environment.stdout(json(result, options.compact));

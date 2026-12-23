@@ -80,6 +80,7 @@ describe("result vocabulary", () => {
       "redm-players",
       "satisfactory-lightweight",
       "satisfactory-health",
+      "satisfactory-state",
       "vintage-story-query",
       "eco-frontpage",
       "project-reclaimer-status",

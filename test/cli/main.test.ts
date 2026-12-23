@@ -49,6 +49,7 @@ async function run(
     readonly controller?: AbortController;
     readonly onQuery?: () => void;
     readonly password?: string;
+    readonly token?: string;
   } = {},
 ): Promise<Run> {
   let stdout = "";
@@ -68,6 +69,7 @@ async function run(
     query,
     detect: (_input: DetectInput): Promise<DetectResult> => Promise.resolve(NOT_DETECTED),
     ...(options.password === undefined ? {} : { password: options.password }),
+    ...(options.token === undefined ? {} : { token: options.token }),
   });
   return { code, stdout, stderr, query };
 }
@@ -110,6 +112,14 @@ describe("queryhost command runner", (): void => {
 
     const rust = await run(["rust", "play.example.com"], { password: "secret" });
     expect(rust.query.mock.calls[0]?.[0]).not.toHaveProperty("auth");
+
+    const satisfactory = await run(["satisfactory", "play.example.com"], {
+      password: "secret",
+      token: "abc.def",
+    });
+    expect(satisfactory.query).toHaveBeenCalledWith(
+      expect.objectContaining({ game: "satisfactory", auth: { token: "abc.def" } }),
+    );
 
     const empty = await run(["palworld", "play.example.com"], { password: "" });
     expect(empty.query.mock.calls[0]?.[0]).not.toHaveProperty("auth");

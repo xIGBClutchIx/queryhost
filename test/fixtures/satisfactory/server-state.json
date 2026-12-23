@@ -1,0 +1,17 @@
+{
+  "data": {
+    "serverGameState": {
+      "activeSessionName": "Northern Forest",
+      "numConnectedPlayers": 3,
+      "playerLimit": 8,
+      "techTier": 4,
+      "activeSchematic": "Schematic_4-2",
+      "gamePhase": "GP_Project_Assembly_Phase_1",
+      "isGameRunning": true,
+      "totalGameDuration": 86400,
+      "isGamePaused": false,
+      "averageTickRate": 29.5,
+      "autoLoadSessionName": "Northern Forest"
+    }
+  }
+}

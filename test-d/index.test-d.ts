@@ -5,6 +5,8 @@ import {
   type PalworldData,
   type PalworldPlayer,
   type PasswordAuth,
+  type TokenAuth,
+  type SatisfactoryGameState,
   type GameAuthMap,
   type RequiredAuthGameId,
   type ArkSurvivalEvolvedMod,
@@ -580,6 +582,16 @@ expectType<"idle" | "loading" | "playing">(dataMap.satisfactory.state);
 expectType<number>(dataMap.satisfactory.serverNetCl);
 expectType<boolean>(dataMap.satisfactory.modded);
 expectType<"healthy" | "slow" | undefined>(dataMap.satisfactory.health);
+expectType<SatisfactoryGameState | undefined>(dataMap.satisfactory.game);
+expectType<Promise<QueryResult<"satisfactory">>>(
+  query({ game: "satisfactory", host: "play.example.com", auth: { token: "abc.def" } }),
+);
+expectNotAssignable<QueryInput<"satisfactory">>({
+  game: "satisfactory",
+  host: "play.example.com",
+  auth: { password: "secret" },
+});
+expectType<TokenAuth>(({} as GameAuthMap).satisfactory);
 expectType<string>(rawDataMap.satisfactory.serverFlags);
 expectType<number | undefined>(rawDataMap.satisfactory.subStates[0]?.version);
 expectType<string | undefined>(rawDataMap.satisfactory.health?.serverCustomData);

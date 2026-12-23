@@ -2,7 +2,7 @@ import type { QueryErrorCode } from "../../contracts/shared.js";
 
 export type SatisfactoryProtocolErrorCode = Extract<
   QueryErrorCode,
-  "INVALID_INPUT" | "MALFORMED_RESPONSE" | "RESPONSE_TOO_LARGE"
+  "AUTH_FAILED" | "INVALID_INPUT" | "MALFORMED_RESPONSE" | "RESPONSE_TOO_LARGE"
 >;
 
 /** Stable parser failure for Satisfactory protocol data. */
@@ -11,7 +11,11 @@ export class SatisfactoryProtocolError extends Error {
   public readonly code: SatisfactoryProtocolErrorCode;
 
   public constructor(code: SatisfactoryProtocolErrorCode) {
-    super("The Satisfactory protocol data was invalid.");
+    super(
+      code === "AUTH_FAILED"
+        ? "The Satisfactory server rejected the API token."
+        : "The Satisfactory protocol data was invalid.",
+    );
     this.code = code;
   }
 }

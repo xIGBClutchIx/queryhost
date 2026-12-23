@@ -148,10 +148,11 @@ describe("game registry", () => {
     expect(GAME_REGISTRY["counter-strike-2"].protocol).toBe("a2s");
   });
 
-  it("marks only Palworld as requiring credentials", () => {
+  it("marks Palworld as requiring credentials and Satisfactory as taking them optionally", () => {
     const credentialed = GAME_IDS.filter((game) => GAME_REGISTRY[game].auth !== undefined);
-    expect(credentialed).toEqual(["palworld"]);
+    expect(credentialed).toEqual(["palworld", "satisfactory"]);
     expect(GAME_REGISTRY.palworld.auth).toBe("required");
+    expect(GAME_REGISTRY.satisfactory.auth).toBe("optional");
     expect(resolveQueryPort("palworld", {})).toBe(8212);
     expect(resolveQueryPort("palworld", { port: 8300 })).toBe(8212);
   });
