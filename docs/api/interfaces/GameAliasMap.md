@@ -136,6 +136,18 @@ Alternate input spellings mapped to one stable game identity.
 
 ***
 
+### dayofinfamy
+
+> `readonly` **dayofinfamy**: `"day-of-infamy"`
+
+***
+
+### doi
+
+> `readonly` **doi**: `"day-of-infamy"`
+
+***
+
 ### dontstarvetogether
 
 > `readonly` **dontstarvetogether**: `"dont-starve-together"`
@@ -175,6 +187,24 @@ Alternate input spellings mapped to one stable game identity.
 ### gmod
 
 > `readonly` **gmod**: `"garrys-mod"`
+
+***
+
+### hellletloose
+
+> `readonly` **hellletloose**: `"hell-let-loose"`
+
+***
+
+### hll
+
+> `readonly` **hll**: `"hell-let-loose"`
+
+***
+
+### insurgency2014
+
+> `readonly` **insurgency2014**: `"insurgency"`
 
 ***
 

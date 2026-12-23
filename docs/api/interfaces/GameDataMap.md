@@ -84,6 +84,12 @@ Adding a game here forces the registry and callers using exhaustive switches to 
 
 ***
 
+### day-of-infamy
+
+> `readonly` **day-of-infamy**: [`DayOfInfamyData`](DayOfInfamyData.md)
+
+***
+
 ### dayz
 
 > `readonly` **dayz**: [`DayZData`](DayZData.md)
@@ -126,6 +132,12 @@ Adding a game here forces the registry and callers using exhaustive switches to 
 
 ***
 
+### hell-let-loose
+
+> `readonly` **hell-let-loose**: [`HellLetLooseData`](HellLetLooseData.md)
+
+***
+
 ### humanitz
 
 > `readonly` **humanitz**: [`HumanitZData`](HumanitZData.md)
@@ -135,6 +147,12 @@ Adding a game here forces the registry and callers using exhaustive switches to 
 ### icarus
 
 > `readonly` **icarus**: [`IcarusData`](IcarusData.md)
+
+***
+
+### insurgency
+
+> `readonly` **insurgency**: [`InsurgencyData`](InsurgencyData.md)
 
 ***
 
@@ -171,6 +189,12 @@ Adding a game here forces the registry and callers using exhaustive switches to 
 ### minecraft-java
 
 > `readonly` **minecraft-java**: [`MinecraftJavaData`](MinecraftJavaData.md)
+
+***
+
+### mordhau
+
+> `readonly` **mordhau**: [`MordhauData`](MordhauData.md)
 
 ***
 

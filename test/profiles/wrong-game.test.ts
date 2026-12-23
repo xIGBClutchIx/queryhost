@@ -100,6 +100,33 @@ describe("named A2S game identity", (): void => {
     expect(result).toMatchObject({ ok: true, game: "rust" });
   });
 
+  it.each([
+    ["hell-let-loose", 686_810],
+    ["mordhau", 629_760],
+    ["insurgency", 222_880],
+    ["day-of-infamy", 447_820],
+  ] as const)(
+    "accepts %s, whose servers send App ID 0 and the real ID only in the game ID",
+    async (game, appId): Promise<void> => {
+      const { a2s } = recording(sourceInfoPacket({ appId: 0, gameId: BigInt(appId) }));
+      const result = await queryWithDependencies(
+        { game, host: "play.example.com", mode: "summary" },
+        dependencies(a2s),
+      );
+      expect(result).toMatchObject({ ok: true, game, data: { appId } });
+
+      const other = recording(sourceInfoPacket({ appId: 0, gameId: BigInt(ICARUS) }));
+      const wrong = await queryWithDependencies(
+        { game, host: "play.example.com", mode: "summary" },
+        dependencies(other.a2s),
+      );
+      expect(wrong).toMatchObject({
+        ok: false,
+        error: { code: "WRONG_GAME", actualGame: "icarus" },
+      });
+    },
+  );
+
   it("never checks the generic profile, which has no App ID", async (): Promise<void> => {
     const result = await queryWithDependencies(
       { game: "a2s", host: "play.example.com", port: 27_015, mode: "summary" },

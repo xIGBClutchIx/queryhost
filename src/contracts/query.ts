@@ -15,6 +15,10 @@ import type {
   HumanitZData,
   VRisingData,
   VeinData,
+  HellLetLooseData,
+  MordhauData,
+  InsurgencyData,
+  DayOfInfamyData,
   AvorionData,
   ArkSurvivalEvolvedData,
   ConanExilesData,
@@ -110,6 +114,10 @@ export interface GameDataMap {
   readonly vein: VeinData;
   readonly avorion: AvorionData;
   readonly "project-reclaimer": ProjectReclaimerData;
+  readonly "hell-let-loose": HellLetLooseData;
+  readonly mordhau: MordhauData;
+  readonly insurgency: InsurgencyData;
+  readonly "day-of-infamy": DayOfInfamyData;
 }
 
 /** Associates implemented games with their untouched protocol payloads. */
@@ -158,6 +166,10 @@ export interface GameRawDataMap {
   readonly vein: A2sRawData;
   readonly avorion: A2sRawData;
   readonly "project-reclaimer": never;
+  readonly "hell-let-loose": A2sRawData;
+  readonly mordhau: A2sRawData;
+  readonly insurgency: A2sRawData;
+  readonly "day-of-infamy": A2sRawData;
 }
 
 /**
@@ -209,6 +221,10 @@ export interface GameProtocolMap {
   readonly vein: "a2s";
   readonly avorion: "a2s";
   readonly "project-reclaimer": "project-reclaimer";
+  readonly "hell-let-loose": "a2s";
+  readonly mordhau: "a2s";
+  readonly insurgency: "a2s";
+  readonly "day-of-infamy": "a2s";
 }
 
 /** Every game identifier supported by the typed public contract. */
@@ -276,6 +292,11 @@ export interface GameAliasMap {
   readonly spaceengineers: "space-engineers";
   readonly vrising: "v-rising";
   readonly reclaimer: "project-reclaimer";
+  readonly hll: "hell-let-loose";
+  readonly hellletloose: "hell-let-loose";
+  readonly insurgency2014: "insurgency";
+  readonly doi: "day-of-infamy";
+  readonly dayofinfamy: "day-of-infamy";
 }
 
 /** Accepted non-canonical game identifier. */

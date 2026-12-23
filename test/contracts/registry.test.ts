@@ -71,6 +71,10 @@ describe("game registry", () => {
       "vein",
       "avorion",
       "project-reclaimer",
+      "hell-let-loose",
+      "mordhau",
+      "insurgency",
+      "day-of-infamy",
     ]);
     expect(new Set(GAME_IDS).size).toBe(GAME_IDS.length);
     expect(Object.keys(GAME_REGISTRY).sort()).toEqual([...GAME_IDS].sort());
@@ -460,6 +464,11 @@ describe("game registry", () => {
       spaceengineers: "space-engineers",
       vrising: "v-rising",
       reclaimer: "project-reclaimer",
+      hll: "hell-let-loose",
+      hellletloose: "hell-let-loose",
+      insurgency2014: "insurgency",
+      doi: "day-of-infamy",
+      dayofinfamy: "day-of-infamy",
     });
     expect(isGameAlias("7d2d")).toBe(true);
     expect(isGameAlias("7-days-to-die")).toBe(false);

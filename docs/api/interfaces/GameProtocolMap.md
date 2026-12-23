@@ -83,6 +83,12 @@ profile is its protocol's shared A2S profile must have exactly that profile's da
 
 ***
 
+### day-of-infamy
+
+> `readonly` **day-of-infamy**: `"a2s"`
+
+***
+
 ### dayz
 
 > `readonly` **dayz**: `"a2s"`
@@ -125,6 +131,12 @@ profile is its protocol's shared A2S profile must have exactly that profile's da
 
 ***
 
+### hell-let-loose
+
+> `readonly` **hell-let-loose**: `"a2s"`
+
+***
+
 ### humanitz
 
 > `readonly` **humanitz**: `"a2s-unreal"`
@@ -134,6 +146,12 @@ profile is its protocol's shared A2S profile must have exactly that profile's da
 ### icarus
 
 > `readonly` **icarus**: `"a2s-unreal"`
+
+***
+
+### insurgency
+
+> `readonly` **insurgency**: `"a2s"`
 
 ***
 
@@ -170,6 +188,12 @@ profile is its protocol's shared A2S profile must have exactly that profile's da
 ### minecraft-java
 
 > `readonly` **minecraft-java**: `"minecraft-java"`
+
+***
+
+### mordhau
+
+> `readonly` **mordhau**: `"a2s"`
 
 ***
 
