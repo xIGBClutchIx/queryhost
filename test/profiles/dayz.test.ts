@@ -32,6 +32,13 @@ describe("DayZ game profile", (): void => {
         queryRttMs: 8,
       },
       data: {
+        game: "DayZ",
+        folder: "dayz",
+        bots: 0,
+        serverType: "dedicated",
+        environment: "windows",
+        vac: true,
+        appId: 24_492,
         tags: [
           "battleye",
           "external",

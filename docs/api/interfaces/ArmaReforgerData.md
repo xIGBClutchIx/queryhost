@@ -41,7 +41,7 @@ Bots A2S Info reports; they are also counted in `server.players.online`.
 
 ### environment
 
-> `readonly` **environment**: `"linux"` \| `"macos"` \| `"windows"`
+> `readonly` **environment**: `"linux"` \| `"windows"` \| `"macos"`
 
 #### Inherited from
 

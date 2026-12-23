@@ -50,7 +50,7 @@ Game build date as `YYMMDD`, from the `ver` keyword.
 
 ### environment
 
-> `readonly` **environment**: `"linux"` \| `"macos"` \| `"windows"`
+> `readonly` **environment**: `"linux"` \| `"windows"` \| `"macos"`
 
 #### Inherited from
 

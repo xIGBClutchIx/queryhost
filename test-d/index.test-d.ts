@@ -35,14 +35,12 @@ import {
   type IcarusData,
   type AbioticFactorData,
   type A2sData,
-  type A2sPlayer,
   type CounterStrike2Data,
   type CounterStrikeSourceData,
   type DayZData,
   type DayZMod,
   type DayZRawData,
   type DontStarveTogetherData,
-  type DontStarveTogetherPlayer,
   canonicalGameId,
   type CodeGuidance,
   DETECT_ERROR_CODES,
@@ -94,16 +92,13 @@ import {
   type MinecraftCrossplayHint,
   type MinecraftJavaData,
   type ProjectZomboidData,
-  type ProjectZomboidPlayer,
   type RedMData,
   type RedMPlayer,
   type QueryError,
   type QueryInput,
   type QueryResult,
   type RustData,
-  type RustPlayer,
   type SevenDaysToDieData,
-  type SevenDaysToDiePlayer,
   type SatisfactoryData,
   type SatisfactoryRawData,
   type SteamA2sData,
@@ -111,7 +106,6 @@ import {
   type TeamFortress2Data,
   type VintageStoryData,
   type ValheimData,
-  type ValheimPlayer,
 } from "queryhost";
 
 expectType<
@@ -487,17 +481,21 @@ declare const dataMap: GameDataMap;
 declare const rawDataMap: GameRawDataMap;
 expectType<Readonly<Record<string, string>>>(rawDataMap["project-zomboid"].rules);
 expectType<A2sData>(dataMap.a2s);
-expectType<readonly A2sPlayer[] | undefined>(dataMap.a2s.players);
+expectType<readonly SteamA2sPlayer[] | undefined>(dataMap.a2s.players);
+expectType<number>(dataMap.a2s.protocol);
+expectType<string | undefined>(dataMap.a2s.steamGameId);
+expectType<string | undefined>(dataMap.a2s.serverSteamId);
 expectType<DontStarveTogetherData>(dataMap["dont-starve-together"]);
-expectType<readonly DontStarveTogetherPlayer[] | undefined>(
-  dataMap["dont-starve-together"].players,
-);
+expectType<readonly SteamA2sPlayer[] | undefined>(dataMap["dont-starve-together"].players);
+expectError(dataMap["dont-starve-together"].steamGameId);
 expectType<Readonly<Record<string, string>>>(rawDataMap["dont-starve-together"].rules);
 expectType<RustData>(dataMap.rust);
-expectType<readonly RustPlayer[] | undefined>(dataMap.rust.players);
-expectType<readonly ProjectZomboidPlayer[] | undefined>(dataMap["project-zomboid"].players);
+expectType<readonly SteamA2sPlayer[] | undefined>(dataMap.rust.players);
+expectType<number | undefined>(dataMap.rust.appId);
+expectType<number | undefined>(dataMap.rust.gamePort);
+expectType<readonly SteamA2sPlayer[] | undefined>(dataMap["project-zomboid"].players);
 expectType<readonly string[] | undefined>(dataMap["project-zomboid"].mods);
-expectType<readonly SevenDaysToDiePlayer[] | undefined>(dataMap["7-days-to-die"].players);
+expectType<readonly SteamA2sPlayer[] | undefined>(dataMap["7-days-to-die"].players);
 expectType<string | undefined>(dataMap["7-days-to-die"].currentServerTime);
 expectType<DayZData>(dataMap.dayz);
 expectType<readonly string[] | undefined>(dataMap.dayz.tags);
@@ -510,7 +508,7 @@ expectType<DayZRawData>(rawDataMap.dayz);
 expectType<ValheimData>(dataMap.valheim);
 expectType<"steam">(dataMap.valheim.backend);
 expectType<string | undefined>(dataMap.valheim.networkVersion);
-expectType<readonly ValheimPlayer[] | undefined>(dataMap.valheim.players);
+expectType<readonly SteamA2sPlayer[] | undefined>(dataMap.valheim.players);
 expectType<never>(rawDataMap.valheim);
 expectType<MinecraftJavaData>(dataMap["minecraft-java"]);
 expectType<string | undefined>(dataMap["minecraft-java"].motd?.plain);
@@ -618,9 +616,9 @@ expectType<number>(fivemPlayer.id);
 expectType<string>(fivemPlayer.name);
 expectType<number | undefined>(fivemPlayer.ping);
 
-declare const rustPlayer: RustPlayer;
-expectType<string>(rustPlayer.name);
-expectType<number | undefined>(rustPlayer.durationSeconds);
+declare const steamPlayer: SteamA2sPlayer;
+expectType<string>(steamPlayer.name);
+expectType<number | undefined>(steamPlayer.durationSeconds);
 
 declare const redmPlayer: RedMPlayer;
 expectType<number>(redmPlayer.id);

@@ -17,7 +17,6 @@ type GamesWithoutPlayerList = {
 // `Record` makes this list exhaustive: adding a players field to one of these contracts, or a game
 // without one, fails compilation until the list and the registry level are reviewed.
 const WITHOUT_PLAYER_LIST: Readonly<Record<GamesWithoutPlayerList, true>> = {
-  dayz: true,
   "minecraft-bedrock": true,
   satisfactory: true,
   "vintage-story": true,

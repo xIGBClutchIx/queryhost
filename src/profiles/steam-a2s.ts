@@ -32,6 +32,8 @@ export interface SteamA2sProfileResult<D extends SteamA2sData = SteamA2sData> {
 export interface SteamA2sFacts {
   readonly server: ServerInfo;
   readonly data: SteamA2sData;
+  /** Parsed A2S Info, for fields outside the shared data shape. */
+  readonly info: A2sInfo;
   /** Unsplit A2S Info keywords, for games that encode structure across commas. */
   readonly keywords?: string;
   /** Rules map as returned by the profile's Rules decoder, when Rules succeeded. */
@@ -110,6 +112,7 @@ export async function querySteamA2sGame<D extends SteamA2sData>(
   const interpretation = interpret({
     server: a2sServerInfo(result.info),
     data: steamA2sData(info, result.optional.players),
+    info,
     ...(info.format === "source" && info.keywords !== undefined ? { keywords: info.keywords } : {}),
     ...(result.optional.rules === undefined ? {} : { rules: result.optional.rules }),
   });

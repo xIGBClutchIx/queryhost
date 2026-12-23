@@ -25,7 +25,7 @@ declare const vintageStoryData: VintageStoryData;
 rustData.tags satisfies readonly string[] | undefined;
 fivemData.players?.[0]?.name satisfies string | undefined;
 redmData.players?.[0]?.name satisfies string | undefined;
-dstData.steamGameId satisfies string | undefined;
+dstData.serverSteamId satisfies string | undefined;
 GAME_REGISTRY["dont-starve-together"].defaultQueryPort satisfies number | undefined;
 GAME_REGISTRY.fivem.defaultPort satisfies number | undefined;
 GAME_REGISTRY.redm.defaultPort satisfies number | undefined;
