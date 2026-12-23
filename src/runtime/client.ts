@@ -67,7 +67,6 @@ import type { CfxQueryDependencies } from "../protocols/cfx/query.js";
 import { queryMinecraftJavaProfile } from "../profiles/minecraft-java.js";
 import { queryMinecraftBedrockProfile } from "../profiles/minecraft-bedrock.js";
 import { queryProjectZomboidProfile } from "../profiles/project-zomboid.js";
-import { queryRustProfile } from "../profiles/rust.js";
 import { querySevenDaysToDieProfile } from "../profiles/seven-days-to-die.js";
 import { queryValheimProfile } from "../profiles/valheim.js";
 import { queryGenericA2sProfile } from "../profiles/generic-a2s.js";
@@ -91,7 +90,6 @@ import { queryUnrealSteamProfile } from "../profiles/unreal.js";
 import { queryConanExilesProfile } from "../profiles/conan-exiles.js";
 import { queryAbioticFactorProfile } from "../profiles/abiotic-factor.js";
 import { queryDayZProfile } from "../profiles/dayz.js";
-import { queryDontStarveTogetherProfile } from "../profiles/dont-starve-together.js";
 import { querySteamA2sProfile } from "../profiles/steam-a2s.js";
 import { querySoulmaskProfile } from "../profiles/soulmask.js";
 import { queryEcoProfile } from "../profiles/eco.js";
@@ -255,12 +253,6 @@ type GameProfileTable = {
 /** Game-specific profiles. A game absent here uses the shared profile its registry protocol names. */
 const GAME_PROFILES: GameProfileTable = Object.freeze({
   a2s: createProfileRunner("a2s", A2S_SOURCES, a2sProfileRunner(queryGenericA2sProfile)),
-  "dont-starve-together": createProfileRunner(
-    "dont-starve-together",
-    A2S_SOURCES,
-    a2sProfileRunner(queryDontStarveTogetherProfile),
-  ),
-  rust: createProfileRunner("rust", A2S_SOURCES, a2sProfileRunner(queryRustProfile)),
   "project-zomboid": createProfileRunner(
     "project-zomboid",
     A2S_SOURCES,

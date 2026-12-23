@@ -97,7 +97,7 @@ Omitted when Rules metadata is unavailable; empty means the server requires no D
 
 ### environment
 
-> `readonly` **environment**: `"linux"` \| `"macos"` \| `"windows"`
+> `readonly` **environment**: `"linux"` \| `"windows"` \| `"macos"`
 
 #### Inherited from
 
@@ -207,7 +207,7 @@ Omitted when Rules metadata is unavailable; empty means the server confirmed no 
 
 ### platform?
 
-> `readonly` `optional` **platform?**: `"linux"` \| `"macos"` \| `"windows"`
+> `readonly` `optional` **platform?**: `"linux"` \| `"windows"` \| `"macos"`
 
 Server operating system from the `p` keyword.
 

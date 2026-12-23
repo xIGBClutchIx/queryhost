@@ -23,15 +23,14 @@ describe("Don't Starve Together profile", (): void => {
         players: { online: 2, max: 6 },
       },
       data: {
-        protocol: 17,
         game: "Don't Starve Together",
         folder: "dontstarvetogether",
         bots: 0,
         serverType: "dedicated",
         environment: "linux",
         vac: true,
-        appId: 60_186,
-        steamGameId: "322330",
+        // The 64-bit game ID restores the App ID the 16-bit field truncates to 60186.
+        appId: 322_330,
         tags: ["survival", "cooperative", "mods"],
         players: [
           { index: 0, name: "Wilson", score: 3, durationSeconds: 45.5 },
@@ -75,7 +74,7 @@ describe("Don't Starve Together profile", (): void => {
 
     expect(result).toMatchObject({
       ok: true,
-      data: { protocol: 17 },
+      data: { appId: 322_330 },
       sources: [
         { source: "a2s-info", status: "ok" },
         { source: "a2s-player", status: "not-requested" },

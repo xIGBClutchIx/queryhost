@@ -9,33 +9,12 @@ export interface A2sRawData {
   readonly rules: GameRuleMap;
 }
 
-/** One player returned by the generic A2S Player source. */
-export interface A2sPlayer {
-  readonly index: number;
-  readonly name: string;
-  readonly score: number;
-  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
-  readonly durationSeconds?: number;
-}
-
-/** Protocol facts exposed by the generic Source or GoldSource A2S profile. */
-export interface A2sData {
+/** Generic A2S data: the shared Steam A2S shape plus protocol facts a game profile would interpret. */
+export interface A2sData extends SteamA2sData {
+  /** A2S Info protocol version byte. */
   readonly protocol: number;
-  readonly game: string;
-  readonly folder: string;
-  /** Bots A2S Info reports; they are also counted in `server.players.online`. */
-  readonly bots: number;
-  readonly serverType: "dedicated" | "listen" | "proxy";
-  readonly environment: "linux" | "macos" | "windows";
-  readonly vac: boolean;
-  /** Present only for modern Source-style Info responses; 16 bits, so larger App IDs truncate. */
-  readonly appId?: number;
   /** Full 64-bit Steam game ID as decimal text, when a Source-style Info response provides it. */
   readonly steamGameId?: string;
-  /** Server-advertised tags, when a Source-style Info response provides them. */
-  readonly tags?: readonly string[];
-  /** Omitted when Player is skipped or unavailable; empty means the server confirmed no players. */
-  readonly players?: readonly A2sPlayer[];
 }
 
 /** Vintage Story-specific fields disclosed by a server query answer. */
@@ -48,75 +27,22 @@ export interface VintageStoryData {
   readonly gameMode?: string;
 }
 
-/** One player returned by Don't Starve Together's optional Steam A2S Player source. */
-export interface DontStarveTogetherPlayer {
-  readonly index: number;
-  readonly name: string;
-  readonly score: number;
-  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
-  readonly durationSeconds?: number;
-}
+/** One Don't Starve Together shard over the shared Steam A2S shape. */
+export interface DontStarveTogetherData extends SteamA2sData {}
 
-/** Don't Starve Together shard facts reported through its Steam A2S endpoint. */
-export interface DontStarveTogetherData {
-  readonly protocol: number;
-  readonly game: string;
-  readonly folder: string;
-  /** Bots A2S Info reports; they are also counted in `server.players.online`. */
-  readonly bots: number;
-  readonly serverType: "dedicated" | "listen" | "proxy";
-  readonly environment: "linux" | "macos" | "windows";
-  readonly vac: boolean;
-  /** Truncated 16-bit App ID carried by the base Source Info layout. */
-  readonly appId?: number;
-  /** Full 64-bit Steam game ID, encoded as decimal text when the response provides it. */
-  readonly steamGameId?: string;
-  /** Server-advertised Steam tags, when present. */
-  readonly tags?: readonly string[];
-  /** Omitted when Player is skipped or unavailable; empty means the shard confirmed no players. */
-  readonly players?: readonly DontStarveTogetherPlayer[];
-}
+/** Rust over the shared Steam A2S shape. */
+export interface RustData extends SteamA2sData {}
 
-/** One player reported by Rust's optional A2S Player source. */
-export interface RustPlayer {
-  /** Protocol list index supplied by the server. */
-  readonly index: number;
-  readonly name: string;
-  readonly score: number;
-  /** Seconds connected, as reported by the server. */
-  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
-  readonly durationSeconds?: number;
-}
-
-/** Rust-specific data collected from A2S sources. */
-export interface RustData {
-  /** Server-advertised tags, when the info response provides them. */
-  readonly tags?: readonly string[];
-  /** Omitted when Player is skipped or unavailable; empty means the server confirmed no players. */
-  readonly players?: readonly RustPlayer[];
-}
-
-/** Project Zomboid-specific data collected from A2S sources. */
-export interface ProjectZomboidData {
+/** Project Zomboid over the shared Steam A2S shape, with values from A2S Rules. */
+export interface ProjectZomboidData extends SteamA2sData {
   readonly description?: string;
   readonly pvp?: boolean;
   /** Omitted when Rules is unavailable; empty means the server confirmed no mod IDs. */
   readonly mods?: readonly string[];
-  /** Omitted when Player is unavailable; empty means the server confirmed no listed players. */
-  readonly players?: readonly ProjectZomboidPlayer[];
-}
-
-/** One player reported by Project Zomboid's optional A2S Player source. */
-export interface ProjectZomboidPlayer {
-  readonly index: number;
-  readonly name: string;
-  readonly score: number;
-  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
-  readonly durationSeconds?: number;
 }
 
 /** 7 Days to Die-specific data collected from A2S sources. */
-export interface SevenDaysToDieData {
+export interface SevenDaysToDieData extends SteamA2sData {
   readonly description?: string;
   readonly gameName?: string;
   readonly gameWorld?: string;
@@ -124,17 +50,6 @@ export interface SevenDaysToDieData {
   /** Raw game clock value advertised by A2S Rules. */
   readonly currentServerTime?: string;
   readonly websiteUrl?: string;
-  /** Omitted when Player is unavailable; empty means the server confirmed no listed players. */
-  readonly players?: readonly SevenDaysToDiePlayer[];
-}
-
-/** One player reported by 7 Days to Die's optional A2S Player source. */
-export interface SevenDaysToDiePlayer {
-  readonly index: number;
-  readonly name: string;
-  readonly score: number;
-  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
-  readonly durationSeconds?: number;
 }
 
 /** One DayZ mod decoded from the paged server-browser metadata in A2S Rules. */
@@ -153,9 +68,7 @@ export interface DayZRawData {
 }
 
 /** DayZ-specific data collected from its Steam A2S endpoint. */
-export interface DayZData {
-  /** Uninterpreted comma-delimited A2S Info keywords, split in server order. */
-  readonly tags?: readonly string[];
+export interface DayZData extends SteamA2sData {
   /** Server-browser metadata format version, when paged metadata is available. */
   readonly rulesProtocol?: number;
   readonly description?: string;
@@ -179,24 +92,13 @@ export interface DayZData {
   readonly language?: number;
 }
 
-/** One connection record reported by Valheim's optional A2S Player source. */
-export interface ValheimPlayer {
-  readonly index: number;
-  /** Valheim's Steam backend commonly returns an empty name for privacy. */
-  readonly name: string;
-  readonly score: number;
-  /** Seconds connected; omitted when the server reports a negative time, as SourceTV does. */
-  readonly durationSeconds?: number;
-}
-
 /** Valheim-specific data available from its direct Steam-backend A2S endpoint. */
-export interface ValheimData {
+export interface ValheimData extends SteamA2sData {
   /** A successful direct A2S response proves that the queried endpoint uses Steam discovery. */
   readonly backend: "steam";
   /** Game build advertised through Valheim's A2S keyword field, when present. */
   readonly networkVersion?: string;
-  /** Omitted when Player is unavailable; empty means the server confirmed no connections. */
-  readonly players?: readonly ValheimPlayer[];
+  // Valheim's Steam backend commonly returns empty player names for privacy.
 }
 
 /** One player reported by a Steam game server's optional A2S Player source. */

@@ -63,7 +63,7 @@ Whether the server is custom (unranked) rather than ranked.
 
 ### environment
 
-> `readonly` **environment**: `"linux"` \| `"macos"` \| `"windows"`
+> `readonly` **environment**: `"linux"` \| `"windows"` \| `"macos"`
 
 #### Inherited from
 

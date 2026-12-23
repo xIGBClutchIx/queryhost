@@ -30,6 +30,14 @@ describe("Valheim game profile", (): void => {
         queryRttMs: 8,
       },
       data: {
+        game: "",
+        folder: "valheim",
+        bots: 0,
+        serverType: "dedicated",
+        environment: "linux",
+        vac: false,
+        appId: 0,
+        tags: ["0.220.5"],
         backend: "steam",
         networkVersion: "0.220.5",
         players: [

@@ -36,6 +36,13 @@ describe("7 Days to Die game profile", (): void => {
         queryRttMs: 8,
       },
       data: {
+        game: "7 Days to Die",
+        folder: "7daystodie",
+        bots: 0,
+        serverType: "dedicated",
+        environment: "linux",
+        vac: true,
+        appId: 54_962,
         description: "Blood moon fixture",
         gameName: "QueryHost Test",
         gameWorld: "Navezgane",

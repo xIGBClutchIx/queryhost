@@ -10,6 +10,7 @@ Facts shared by games whose direct Steam A2S endpoint needs no game-specific int
 
 ## Extended by
 
+- [`A2sData`](A2sData.md)
 - [`Arma3Data`](Arma3Data.md)
 - [`AmericanTruckSimulatorData`](AmericanTruckSimulatorData.md)
 - [`EuroTruckSimulator2Data`](EuroTruckSimulator2Data.md)
@@ -34,10 +35,16 @@ Facts shared by games whose direct Steam A2S endpoint needs no game-specific int
 - [`AbioticFactorData`](AbioticFactorData.md)
 - [`CounterStrike2Data`](CounterStrike2Data.md)
 - [`CounterStrikeSourceData`](CounterStrikeSourceData.md)
+- [`DayZData`](DayZData.md)
+- [`DontStarveTogetherData`](DontStarveTogetherData.md)
 - [`GarrysModData`](GarrysModData.md)
 - [`Left4DeadData`](Left4DeadData.md)
 - [`Left4Dead2Data`](Left4Dead2Data.md)
+- [`ProjectZomboidData`](ProjectZomboidData.md)
+- [`RustData`](RustData.md)
+- [`SevenDaysToDieData`](SevenDaysToDieData.md)
 - [`TeamFortress2Data`](TeamFortress2Data.md)
+- [`ValheimData`](ValheimData.md)
 
 ## Properties
 
@@ -60,7 +67,7 @@ Bots A2S Info reports; they are also counted in `server.players.online`.
 
 ### environment
 
-> `readonly` **environment**: `"linux"` \| `"macos"` \| `"windows"`
+> `readonly` **environment**: `"linux"` \| `"windows"` \| `"macos"`
 
 ***
 

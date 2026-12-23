@@ -96,7 +96,7 @@ In-game time or day count exactly as advertised; its format changed between buil
 
 ### environment
 
-> `readonly` **environment**: `"linux"` \| `"macos"` \| `"windows"`
+> `readonly` **environment**: `"linux"` \| `"windows"` \| `"macos"`
 
 #### Inherited from
 

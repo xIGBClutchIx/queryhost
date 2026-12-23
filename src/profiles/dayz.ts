@@ -1,37 +1,17 @@
 /** DayZ-specific interpretation over reusable A2S Info and Rules sources. */
 
-import type { DayZData, GameRuleMap } from "../contracts/games.js";
-import type { QuerySource, QueryWarning, ServerInfo } from "../contracts/shared.js";
+import type { DayZData, SteamA2sData } from "../contracts/games.js";
+import { GAME_REGISTRY } from "../contracts/registry.js";
 import type { A2sRules } from "../protocols/a2s/rules.js";
 import { dayZRuleMetadata, queryDayZRules } from "../protocols/dayz/rules.js";
-import {
-  a2sProfileWarnings,
-  a2sServerInfo,
-  queryA2sProfile,
-  type A2sProfileOptions,
-} from "./a2s.js";
+import type { A2sProfileOptions } from "./a2s.js";
+import { querySteamA2sGame, type SteamA2sProfileResult } from "./steam-a2s.js";
 
 /** Inputs available after the public query layer pins a DayZ Steam query destination. */
 export type DayZProfileOptions = A2sProfileOptions;
 
 /** Fully merged DayZ result before the public query envelope is added. */
-export interface DayZProfileResult {
-  readonly server: ServerInfo;
-  readonly data: DayZData;
-  readonly rawData?: { readonly rules: GameRuleMap };
-  readonly sources: readonly [QuerySource, QuerySource, QuerySource];
-  readonly warnings: readonly QueryWarning[];
-  readonly partial: boolean;
-}
-
-function tags(value: string): readonly string[] {
-  return Object.freeze(
-    value
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter((tag) => tag.length > 0),
-  );
-}
+export type DayZProfileResult = SteamA2sProfileResult<DayZData>;
 
 function booleanRule(value: string | undefined): boolean | undefined {
   if (value === "1") {
@@ -66,7 +46,7 @@ function platformRule(value: string | undefined): "linux" | "windows" | undefine
   return undefined;
 }
 
-function dayZData(keywords: string | undefined, rules: A2sRules | undefined): DayZData {
+function dayZData(base: SteamA2sData, rules: A2sRules | undefined): DayZData {
   const metadata = rules === undefined ? undefined : dayZRuleMetadata(rules);
   const island = rules?.["island"];
   const platform = platformRule(rules?.["platform"]);
@@ -78,7 +58,7 @@ function dayZData(keywords: string | undefined, rules: A2sRules | undefined): Da
   const timeLeft = unsignedRule(rules?.["timeLeft"], 65_535);
   const language = unsignedRule(rules?.["language"], 4_294_967_295);
   return Object.freeze({
-    ...(keywords === undefined ? {} : { tags: tags(keywords) }),
+    ...base,
     ...(metadata === undefined
       ? {}
       : {
@@ -101,21 +81,13 @@ function dayZData(keywords: string | undefined, rules: A2sRules | undefined): Da
 
 /** Queries DayZ Info and Rules while explicitly not requesting its unusable Player listing. */
 export async function queryDayZProfile(options: DayZProfileOptions): Promise<DayZProfileResult> {
-  const result = await queryA2sProfile({
-    ...options,
-    playerPolicy: "unsupported",
-    queryRules: queryDayZRules,
-  });
-  const optionalWarnings = a2sProfileWarnings("DayZ", result.optional.sources);
-  const info = result.info.info;
-  return Object.freeze({
-    server: a2sServerInfo(result.info),
-    data: dayZData(info.format === "source" ? info.keywords : undefined, result.optional.rules),
-    ...(result.optional.rules === undefined
-      ? {}
-      : { rawData: Object.freeze({ rules: result.optional.rules }) }),
-    sources: result.sources,
-    warnings: optionalWarnings,
-    partial: optionalWarnings.length > 0,
-  });
+  return querySteamA2sGame(
+    {
+      ...options,
+      gameName: GAME_REGISTRY.dayz.name,
+      playerPolicy: "unsupported",
+      queryRules: queryDayZRules,
+    },
+    ({ server, data, rules }) => ({ server, data: dayZData(data, rules) }),
+  );
 }

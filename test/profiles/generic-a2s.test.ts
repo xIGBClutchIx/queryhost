@@ -42,13 +42,13 @@ describe("generic A2S profile", (): void => {
     });
   });
 
-  it("keeps the full Steam game ID beside the truncated 16-bit App ID", async (): Promise<void> => {
+  it("restores the full App ID and keeps the Steam game ID as text", async (): Promise<void> => {
     const result = await queryWithDependencies(
       { game: "a2s", host: "play.example.com", port: 27_015, mode: "summary" },
       dependencies(packetA2s({ info: sourceInfoPacket({ appId: 55_882, gameId: 252_490n }) })),
     );
 
-    expect(result).toMatchObject({ ok: true, data: { appId: 55_882, steamGameId: "252490" } });
+    expect(result).toMatchObject({ ok: true, data: { appId: 252_490, steamGameId: "252490" } });
   });
 
   it("requires the caller to supply the A2S query port", async (): Promise<void> => {

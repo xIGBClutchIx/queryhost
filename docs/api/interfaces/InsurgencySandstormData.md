@@ -62,7 +62,7 @@ Build compatibility ID from `BUILDID`; clients must match it to join.
 
 ### environment
 
-> `readonly` **environment**: `"linux"` \| `"macos"` \| `"windows"`
+> `readonly` **environment**: `"linux"` \| `"windows"` \| `"macos"`
 
 #### Inherited from
 

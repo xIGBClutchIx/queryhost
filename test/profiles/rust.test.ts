@@ -112,6 +112,14 @@ describe("Rust game profile", (): void => {
         queryRttMs: 8,
       },
       data: {
+        game: "Rust",
+        folder: "rust",
+        bots: 0,
+        serverType: "dedicated",
+        environment: "linux",
+        vac: true,
+        // The fixture sends only the 16-bit App ID field, which keeps Rust's low 16 bits.
+        appId: 55_882,
         tags: ["mp100", "cp0", "weekly", "vanilla"],
         players: [
           { index: 0, name: "Alice", score: 10, durationSeconds: 123.5 },

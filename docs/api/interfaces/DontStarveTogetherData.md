@@ -6,7 +6,11 @@
 
 # Interface: DontStarveTogetherData
 
-Don't Starve Together shard facts reported through its Steam A2S endpoint.
+One Don't Starve Together shard over the shared Steam A2S shape.
+
+## Extends
+
+- [`SteamA2sData`](SteamA2sData.md)
 
 ## Properties
 
@@ -14,7 +18,12 @@ Don't Starve Together shard facts reported through its Steam A2S endpoint.
 
 > `readonly` `optional` **appId?**: `number`
 
-Truncated 16-bit App ID carried by the base Source Info layout.
+Steam App ID for modern Source-style Info responses. It comes from the 64-bit game ID when
+the server sends one, because the base Info field is 16 bits and truncates larger IDs.
+
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`appId`](SteamA2sData.md#appid)
 
 ***
 
@@ -24,11 +33,19 @@ Truncated 16-bit App ID carried by the base Source Info layout.
 
 Bots A2S Info reports; they are also counted in `server.players.online`.
 
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`bots`](SteamA2sData.md#bots)
+
 ***
 
 ### environment
 
-> `readonly` **environment**: `"linux"` \| `"macos"` \| `"windows"`
+> `readonly` **environment**: `"linux"` \| `"windows"` \| `"macos"`
+
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`environment`](SteamA2sData.md#environment)
 
 ***
 
@@ -36,25 +53,59 @@ Bots A2S Info reports; they are also counted in `server.players.online`.
 
 > `readonly` **folder**: `string`
 
+Game content directory, such as `tf` or `garrysmod`, which also identifies Source mods.
+
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`folder`](SteamA2sData.md#folder)
+
 ***
 
 ### game
 
 > `readonly` **game**: `string`
 
+Game description advertised by the server, such as a mode, mission, or product name.
+
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`game`](SteamA2sData.md#game)
+
+***
+
+### gamePort?
+
+> `readonly` `optional` **gamePort?**: `number`
+
+Game port the server advertises, which may differ from the queried Steam port.
+
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`gamePort`](SteamA2sData.md#gameport)
+
 ***
 
 ### players?
 
-> `readonly` `optional` **players?**: readonly [`DontStarveTogetherPlayer`](DontStarveTogetherPlayer.md)[]
+> `readonly` `optional` **players?**: readonly [`SteamA2sPlayer`](SteamA2sPlayer.md)[]
 
-Omitted when Player is skipped or unavailable; empty means the shard confirmed no players.
+Omitted when Player is skipped or unavailable; empty means the server confirmed no players.
+
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`players`](SteamA2sData.md#players)
 
 ***
 
-### protocol
+### serverSteamId?
 
-> `readonly` **protocol**: `number`
+> `readonly` `optional` **serverSteamId?**: `string`
+
+Server's 64-bit Steam ID as decimal text, when advertised.
+
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`serverSteamId`](SteamA2sData.md#serversteamid)
 
 ***
 
@@ -62,13 +113,21 @@ Omitted when Player is skipped or unavailable; empty means the shard confirmed n
 
 > `readonly` **serverType**: `"dedicated"` \| `"listen"` \| `"proxy"`
 
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`serverType`](SteamA2sData.md#servertype)
+
 ***
 
-### steamGameId?
+### sourceTv?
 
-> `readonly` `optional` **steamGameId?**: `string`
+> `readonly` `optional` **sourceTv?**: [`SourceTvEndpoint`](SourceTvEndpoint.md)
 
-Full 64-bit Steam game ID, encoded as decimal text when the response provides it.
+SourceTV relay advertised by the server; never followed as a query destination.
+
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`sourceTv`](SteamA2sData.md#sourcetv)
 
 ***
 
@@ -76,10 +135,18 @@ Full 64-bit Steam game ID, encoded as decimal text when the response provides it
 
 > `readonly` `optional` **tags?**: readonly `string`[]
 
-Server-advertised Steam tags, when present.
+Comma-delimited A2S Info keywords split in server order, when present.
+
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`tags`](SteamA2sData.md#tags)
 
 ***
 
 ### vac
 
 > `readonly` **vac**: `boolean`
+
+#### Inherited from
+
+[`SteamA2sData`](SteamA2sData.md).[`vac`](SteamA2sData.md#vac)

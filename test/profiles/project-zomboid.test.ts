@@ -24,6 +24,13 @@ describe("Project Zomboid game profile", (): void => {
         queryRttMs: 8,
       },
       data: {
+        game: "Project Zomboid",
+        folder: "zomboid",
+        bots: 0,
+        serverType: "dedicated",
+        environment: "linux",
+        vac: true,
+        appId: 43_064,
         description: "Cooperative survival fixture",
         pvp: true,
         mods: [],
