@@ -24,6 +24,10 @@ QueryHost records user-visible package changes in this file.
 - Hell Let Loose (`hell-let-loose`, aliases `hll` and `hellletloose`; game port 7777, query 7778), Mordhau (`mordhau`; 7777 with fixed query port 27015), Insurgency (`insurgency`, alias `insurgency2014`; 27015), and Day of Infamy (`day-of-infamy`, aliases `doi` and `dayofinfamy`; 27015) as Steam A2S games, with `HellLetLooseData`, `MordhauData`, `InsurgencyData`, and `DayOfInfamyData`.
 - `GameDefinition.alternateSteamAppIds`: other App IDs a game's servers advertise, accepted by named queries and `detect()`. DayZ lists DayZ Experimental (1024020) and Counter-Strike 2 lists the CS:GO legacy build (4465480).
 
+### Fixed
+
+- DayZ Rules on servers running a DLC map such as Sakhal no longer fail as `MALFORMED_RESPONSE`: the decoder now skips the 32-bit hash that follows each set bit of the DLC mask, and reads only the low nibble of a mod's Workshop ID length byte.
+
 ## [1.13.0] - 2026-12-22
 
 ### Removed

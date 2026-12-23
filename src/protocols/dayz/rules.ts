@@ -42,9 +42,13 @@ function parseMetadata(bytes: Uint8Array): DayZRuleMetadata {
     return failA2s("MALFORMED_RESPONSE");
   }
 
-  // DayZ protocol v2 retains an undocumented flags byte and 16-bit DLC mask before mods.
+  // DayZ protocol v2 keeps an undocumented flags byte, then a 16-bit DLC mask followed by one
+  // 32-bit hash per set bit. Servers running a DLC map (Sakhal sets 0x02) send those hashes.
   reader.readUint8();
-  reader.readUint16();
+  const dlcMask = reader.readUint16();
+  for (let bit = dlcMask; bit !== 0; bit &= bit - 1) {
+    reader.readUint32();
+  }
   const modCount = reader.readUint8();
   if (modCount > MAX_MODS) {
     return failA2s("MALFORMED_RESPONSE");
@@ -52,7 +56,8 @@ function parseMetadata(bytes: Uint8Array): DayZRuleMetadata {
   const mods: DayZRuleMod[] = [];
   for (let index = 0; index < modCount; index += 1) {
     const hash = reader.readUint32();
-    const workshopId = readBohemiaUnsigned(reader, reader.readUint8());
+    // The low nibble is the ID's byte length; the high nibble carries flags.
+    const workshopId = readBohemiaUnsigned(reader, reader.readUint8() & 0x0f);
     const name = readBohemiaString(reader);
     mods.push(
       Object.freeze({
