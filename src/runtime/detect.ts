@@ -27,6 +27,7 @@ import {
   type DnsSrvRecord,
   type DnsResolver,
 } from "../network/target.js";
+import { advertisedSteamApp, gamesForSteamApp } from "../profiles/steam-app.js";
 import { queryManyWith } from "./batch.js";
 import { queryWithDependencies, type QueryDependencies } from "./client.js";
 
@@ -45,9 +46,6 @@ const FINAL_QUERY_SHARE = 0.4;
 const MAX_FINAL_QUERY_RESERVE_MS = 2_000;
 /** Smallest per-probe window, so a large probe budget does not shrink each probe to nothing. */
 const MIN_PROBE_TIMEOUT_MS = 250;
-/** Steam game IDs keep the App ID in their low 24 bits. */
-const GAME_ID_APP_MASK = 0xff_ffffn;
-
 const INPUT_ERROR: DetectError = Object.freeze({
   code: "INVALID_INPUT",
   message: "The detection input is invalid.",
@@ -256,22 +254,14 @@ function probeMode(game: ProbeGame): QueryMode {
   return game === "fivem" ? "full" : "summary";
 }
 
-function a2sAppMatches(steamAppId: number, appId: number, full: boolean): boolean {
-  // Without the 64-bit game ID only the 16-bit Info field is known, so compare what it kept.
-  return full ? steamAppId === appId : (steamAppId & 0xffff) === appId;
-}
-
 function identifyA2s(result: QuerySuccess<"a2s">, conventional: readonly GameId[]): Identification {
   const { appId, steamGameId } = result.data;
-  const advertised =
-    steamGameId === undefined ? appId : Number(BigInt(steamGameId) & GAME_ID_APP_MASK);
-  if (advertised !== undefined) {
-    const matches = GAME_IDS.filter((game) => {
-      const steamAppId = GAME_REGISTRY[game].steamAppId;
-      return (
-        steamAppId !== undefined && a2sAppMatches(steamAppId, advertised, steamGameId !== undefined)
-      );
-    });
+  if (appId !== undefined) {
+    const advertised = advertisedSteamApp(
+      appId,
+      steamGameId === undefined ? undefined : BigInt(steamGameId),
+    );
+    const matches = gamesForSteamApp(advertised);
     if (matches.length === 1 && matches[0] !== undefined) {
       return { game: matches[0], evidence: "advertised" };
     }

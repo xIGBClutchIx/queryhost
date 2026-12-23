@@ -122,6 +122,8 @@ Generic A2S, Rust, Project Zomboid, 7 Days to Die, Don't Starve Together, DayZ, 
 
 Full mode applies each profile's declared Player and Rules policy concurrently. A supported source is queried; an unavailable capability is reported as `unsupported` without opening a socket. Summary mode records both as `not-requested`. Optional failure omits only its value, preserves its source report, adds stable warnings, and marks the successful result partial. Confirmed empty Player and Rules responses remain empty collections. The shared module has no game IDs, rule names, or game-specific result fields.
 
+A named game with a registry `steamAppId` requires the App ID its server advertises to match: the full value when Info carries the 64-bit game ID, otherwise only the low 16 bits the Info field keeps. A mismatch fails the query as `WRONG_GAME` before Player and Rules start, so a port shared with another game never returns that game's data under the requested type; the error names the one registered game that matches, when exactly one does. App ID 0, GoldSource replies, and the generic profile are never checked, so missing identity never becomes a failure. `detect()` uses the same matching to identify a server.
+
 The public query deadline defaults to 5,000 ms and accepts values through 30,000 ms. Required Info attempts receive 2,000 ms per pinned address from the moment each starts, optional sources receive 1,500 ms each, and every child remains capped by the root deadline.
 
 ## Game-specific A2S merges

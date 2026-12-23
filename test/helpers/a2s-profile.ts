@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 
 import { vi } from "vitest";
 
+import { canonicalGameId, GAME_REGISTRY } from "../../src/contracts/registry.js";
+import type { GameInputId } from "../../src/contracts/query.js";
 import type { DnsAddressRecord, DnsResolver } from "../../src/network/target.js";
 import type { A2sExchangeDependencies } from "../../src/protocols/a2s/network.js";
 import type { QueryDependencies } from "../../src/runtime/client.js";
@@ -66,8 +68,73 @@ function response(
   };
 }
 
-export async function fixtureA2s(game: A2sFixtureGame): Promise<A2sExchangeDependencies> {
-  const [info, players] = await Promise.all([fixture(game, "info"), fixture(game, "players")]);
+function cStringEnd(bytes: Uint8Array, offset: number): number {
+  const end = bytes.indexOf(0, offset);
+  if (end < 0) {
+    throw new Error("Unterminated A2S fixture string.");
+  }
+  return end + 1;
+}
+
+const THE_SHIP_APP_ID = 2400;
+
+/** The registry App ID a shared fixture must advertise to answer as `game`. */
+export function appIdOf(game: GameInputId): number | undefined {
+  return GAME_REGISTRY[canonicalGameId(game)].steamAppId;
+}
+
+/**
+ * Rewrites a Source-format Info fixture to advertise another App ID, so one capture can stand in
+ * for every game that shares its protocol without tripping the wrong-game check.
+ */
+export function withSteamAppId(info: Uint8Array, steamAppId: number): Uint8Array {
+  const bytes = info.slice();
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = 6; // split header, type byte, and protocol byte
+  for (let field = 0; field < 4; field += 1) {
+    offset = cStringEnd(bytes, offset);
+  }
+  const originalAppId = view.getUint16(offset, true);
+  view.setUint16(offset, steamAppId & 0xffff, true);
+  offset += 2 + 7; // App ID, then players through VAC
+  if (originalAppId === THE_SHIP_APP_ID) {
+    offset += 3;
+  }
+  offset = cStringEnd(bytes, offset); // version
+  if (offset >= bytes.length) {
+    return bytes;
+  }
+  const flags = bytes[offset] ?? 0;
+  offset += 1;
+  if ((flags & 0x80) !== 0) {
+    offset += 2;
+  }
+  if ((flags & 0x10) !== 0) {
+    offset += 8;
+  }
+  if ((flags & 0x40) !== 0) {
+    offset = cStringEnd(bytes, offset + 2);
+  }
+  if ((flags & 0x20) !== 0) {
+    offset = cStringEnd(bytes, offset);
+  }
+  if ((flags & 0x01) !== 0) {
+    const gameId = view.getBigUint64(offset, true);
+    view.setBigUint64(offset, (gameId & ~0xff_ffffn) | BigInt(steamAppId), true);
+  }
+  return bytes;
+}
+
+/** Fixture exchanges; `steamAppId` makes the Info reply advertise that game instead. */
+export async function fixtureA2s(
+  game: A2sFixtureGame,
+  steamAppId?: number,
+): Promise<A2sExchangeDependencies> {
+  const [capturedInfo, players] = await Promise.all([
+    fixture(game, "info"),
+    fixture(game, "players"),
+  ]);
+  const info = steamAppId === undefined ? capturedInfo : withSteamAppId(capturedInfo, steamAppId);
   const rules = game === "valheim" ? undefined : await fixture(game, "rules");
   return {
     collect(options): Promise<UdpCollectionResult> {

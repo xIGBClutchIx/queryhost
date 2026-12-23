@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { A2sExchangeDependencies } from "../../src/protocols/a2s/network.js";
 import { queryWithDependencies } from "../../src/runtime/client.js";
 import type { UdpCollectionOptions, UdpCollectionResult } from "../../src/transports/udp.js";
-import { dependencies, fixtureA2s, packetType } from "../helpers/a2s-profile.js";
+import { appIdOf, dependencies, fixtureA2s, packetType } from "../helpers/a2s-profile.js";
 
 /**
  * Games registered only through `GAME_REGISTRY`, whose servers answer A2S once a server setting
@@ -23,7 +23,7 @@ describe.each(CONFIG_GATED)(
   "%s game profile",
   (game, alias, customPort, expected, unreal): void => {
     it("resolves its alias and follows the game's query-port rule", async (): Promise<void> => {
-      const base = await fixtureA2s("steam-query-port");
+      const base = await fixtureA2s("steam-query-port", appIdOf(game));
       const ports: number[] = [];
       const a2s: A2sExchangeDependencies = {
         collect(options): Promise<UdpCollectionResult> {
@@ -56,7 +56,7 @@ describe.each(CONFIG_GATED)(
     it("decodes Unreal session values only for Unreal Engine games", async (): Promise<void> => {
       const result = await queryWithDependencies(
         { game, host: "play.example.com" },
-        dependencies(await fixtureA2s("steam-query-port")),
+        dependencies(await fixtureA2s("steam-query-port", appIdOf(game))),
       );
 
       expect(result).toMatchObject({
@@ -76,7 +76,7 @@ describe.each(CONFIG_GATED.filter(([game]) => game !== "arma-reforger"))(
     it("merges Player records", async (): Promise<void> => {
       const result = await queryWithDependencies(
         { game, host: "play.example.com" },
-        dependencies(await fixtureA2s("steam-query-port")),
+        dependencies(await fixtureA2s("steam-query-port", appIdOf(game))),
       );
 
       expect(result).toMatchObject({
@@ -89,7 +89,7 @@ describe.each(CONFIG_GATED.filter(([game]) => game !== "arma-reforger"))(
 
 describe("arma-reforger full query", (): void => {
   it("reports Player as unsupported without querying it", async (): Promise<void> => {
-    const base = await fixtureA2s("steam-query-port");
+    const base = await fixtureA2s("steam-query-port", appIdOf("arma-reforger"));
     const collect = vi.fn((options: UdpCollectionOptions) => base.collect(options));
     const result = await queryWithDependencies(
       { game: "arma-reforger", host: "play.example.com" },

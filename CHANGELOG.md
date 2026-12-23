@@ -2,6 +2,12 @@
 
 QueryHost records user-visible package changes in this file.
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** a named A2S query fails with the new `WRONG_GAME` error code when the server advertises a different Steam App ID than the game's registry `steamAppId`, instead of returning the other game's data under the requested type. The comparison uses the full App ID when Info carries the 64-bit game ID and the low 16 bits otherwise; App ID 0 and the generic `a2s` profile are never checked. Player and Rules are not queried after a mismatch. `QueryError` gains `actualGame`, the registered game the server advertises when exactly one matches, and `QUERY_ERROR_GUIDANCE` gains a `WRONG_GAME` entry.
+
 ## [1.13.0] - 2026-12-22
 
 ### Removed

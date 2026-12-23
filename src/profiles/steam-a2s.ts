@@ -11,6 +11,7 @@ import {
   queryA2sProfile,
   type A2sProfileOptions,
 } from "./a2s.js";
+import { advertisedSteamApp } from "./steam-app.js";
 
 /** Inputs for one Steam A2S game; the caller-facing name only labels warnings. */
 export interface SteamA2sProfileOptions extends A2sProfileOptions {
@@ -52,11 +53,8 @@ function tags(keywords: string): readonly string[] {
   );
 }
 
-/** Steam game IDs keep the App ID in their low 24 bits. */
-const GAME_ID_APP_MASK = 0xff_ffffn;
-
 function appId(info: A2sSourceInfo): number {
-  return info.gameId === undefined ? info.appId : Number(info.gameId & GAME_ID_APP_MASK);
+  return advertisedSteamApp(info.appId, info.gameId).appId;
 }
 
 function players(values: readonly A2sPlayer[]): readonly SteamA2sPlayer[] {

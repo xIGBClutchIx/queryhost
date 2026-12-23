@@ -6,6 +6,6 @@
 
 # Variable: QUERY\_ERROR\_CODES
 
-> `const` **QUERY\_ERROR\_CODES**: readonly \[`"ABORTED"`, `"CONNECTION_FAILED"`, `"DNS_FAILED"`, `"INTERNAL_ERROR"`, `"INVALID_INPUT"`, `"MALFORMED_RESPONSE"`, `"RESPONSE_TOO_LARGE"`, `"TARGET_BLOCKED"`, `"TIMEOUT"`\]
+> `const` **QUERY\_ERROR\_CODES**: readonly \[`"ABORTED"`, `"CONNECTION_FAILED"`, `"DNS_FAILED"`, `"INTERNAL_ERROR"`, `"INVALID_INPUT"`, `"MALFORMED_RESPONSE"`, `"RESPONSE_TOO_LARGE"`, `"TARGET_BLOCKED"`, `"TIMEOUT"`, `"WRONG_GAME"`\]
 
 Every [QueryErrorCode](../type-aliases/QueryErrorCode.md), in declaration order.

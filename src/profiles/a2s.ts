@@ -20,6 +20,7 @@ import {
   type A2sRulesQuery,
   type A2sOptionalSourcesResult,
 } from "../protocols/a2s/optional.js";
+import { advertisedSteamApp, steamAppMatches, type AdvertisedSteamApp } from "./steam-app.js";
 
 const INFO_OPERATION_TIMEOUT_MS = 2_000;
 const OPTIONAL_OPERATION_TIMEOUT_MS = 1_500;
@@ -43,6 +44,37 @@ export interface A2sProfileOptions {
   readonly rulesPolicy?: A2sOptionalSourcePolicy;
   /** Profile-owned decoder for a protocol-compatible Rules extension. */
   readonly queryRules?: A2sRulesQuery;
+  /**
+   * Registry App ID of the requested game. When set, an Info reply that advertises a different
+   * App ID ends the query before Player and Rules spend any of its budget.
+   */
+  readonly expectedSteamAppId?: number;
+}
+
+/** The server answered A2S Info for a different Steam game than the one requested. */
+export class A2sWrongGameError extends Error {
+  readonly advertised: AdvertisedSteamApp;
+
+  constructor(advertised: AdvertisedSteamApp) {
+    super("The server advertises a different Steam game than the one requested.");
+    this.name = "A2sWrongGameError";
+    this.advertised = advertised;
+  }
+}
+
+function assertExpectedGame(
+  info: A2sInfoQueryResult,
+  expectedSteamAppId: number | undefined,
+): void {
+  // GoldSrc replies carry no App ID, and a missing value never turns into a failure.
+  if (expectedSteamAppId === undefined || info.info.format !== "source") {
+    return;
+  }
+  const advertised = advertisedSteamApp(info.info.appId, info.info.gameId);
+  // App ID 0 is what builds outside Steam send; it says nothing about the game.
+  if (advertised.appId !== 0 && !steamAppMatches(expectedSteamAppId, advertised)) {
+    throw new A2sWrongGameError(advertised);
+  }
 }
 
 /** Protocol facts collected before one game profile interprets them. */
@@ -172,6 +204,7 @@ export function a2sProfileWarnings(
 /** Queries required Info and optional Player and Rules against one pinned server instance. */
 export async function queryA2sProfile(options: A2sProfileOptions): Promise<A2sProfileResult> {
   const info = await queryRequiredInfo(options);
+  assertExpectedGame(info.result, options.expectedSteamAppId);
   const queryOptional = options.mode === "full";
   const optional = await queryA2sOptionalSources(
     {

@@ -7,7 +7,7 @@ import {
   type UdpCollectionOptions,
   type UdpCollectionResult,
 } from "../../src/transports/udp.js";
-import { dependencies, fixtureA2s, packetType } from "../helpers/a2s-profile.js";
+import { appIdOf, dependencies, fixtureA2s, packetType } from "../helpers/a2s-profile.js";
 
 const EXPECTED_SERVER = {
   name: "QueryHost Steam Fixture",
@@ -91,7 +91,7 @@ describe.each(PLAYER_GAMES)("%s game profile", (game, alias, gamePort, queryPort
     const rulesAnswered = game !== "sons-of-the-forest";
     const result = await queryWithDependencies(
       { game: alias, host: "play.example.com" },
-      dependencies(await fixtureA2s("steam-query-port")),
+      dependencies(await fixtureA2s("steam-query-port", appIdOf(game))),
     );
 
     expect(result).toEqual({
@@ -100,6 +100,7 @@ describe.each(PLAYER_GAMES)("%s game profile", (game, alias, gamePort, queryPort
       server: EXPECTED_SERVER,
       data: {
         ...EXPECTED_INFO_DATA,
+        appId: appIdOf(game),
         ...(unreal ? EXPECTED_SESSION : {}),
         players: EXPECTED_PLAYERS,
       },
@@ -130,7 +131,7 @@ describe.each(PLAYER_GAMES)("%s game profile", (game, alias, gamePort, queryPort
 
 describe("conan-exiles game profile", (): void => {
   it("reports Player as unsupported without querying it", async (): Promise<void> => {
-    const base = await fixtureA2s("steam-query-port");
+    const base = await fixtureA2s("steam-query-port", appIdOf("conan-exiles"));
     const collect = vi.fn((options: UdpCollectionOptions) => base.collect(options));
     const result = await queryWithDependencies(
       { game: "conan", host: "play.example.com" },
@@ -141,7 +142,7 @@ describe("conan-exiles game profile", (): void => {
       ok: true,
       game: "conan-exiles",
       server: EXPECTED_SERVER,
-      data: { ...EXPECTED_INFO_DATA, ...EXPECTED_SESSION },
+      data: { ...EXPECTED_INFO_DATA, appId: appIdOf("conan-exiles"), ...EXPECTED_SESSION },
       rawData: { rules: EXPECTED_RULES },
       sources: [
         { source: "a2s-info", status: "ok", rttMs: 8 },
