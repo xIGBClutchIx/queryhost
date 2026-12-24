@@ -4,6 +4,19 @@ QueryHost records user-visible package changes in this file.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-24
+
+2.0 makes named queries check which game answered, gives every A2S game one data shape, makes `rawData` opt-in, and adds credentialed queries (Palworld returns through its REST API, and Satisfactory takes an optional API token). It also adds Hell Let Loose, Mordhau, Insurgency, and Day of Infamy.
+
+### Migrating from 1.x
+
+- **Handle the new error codes.** `QueryErrorCode` gains `WRONG_GAME`, `AUTH_REQUIRED`, and `AUTH_FAILED`. Add them to any exhaustive `switch` or `Record<QueryErrorCode, …>`. A named A2S query that reached a different game now fails with `WRONG_GAME` instead of succeeding; `error.actualGame` names the game the server advertises when it is registered. Query that game, or use `game: "a2s"` to skip the check.
+- **Pass `raw: true` where you read `rawData`.** Successful results omit `rawData` unless the input sets `raw: true` (or the CLI gets `--raw`).
+- **Replace per-game A2S player types with `SteamA2sPlayer`.** `A2sPlayer`, `RustPlayer`, `ProjectZomboidPlayer`, `SevenDaysToDiePlayer`, `DontStarveTogetherPlayer`, and `ValheimPlayer` are gone; the fields are unchanged.
+- **Check A2S data fields you depend on.** Rust, Project Zomboid, 7 Days to Die, DayZ, Valheim, and Don't Starve Together data now extends `SteamA2sData`, so those games gain the shared Info fields. Don't Starve Together no longer has `protocol` or `steamGameId`. `appId` on Generic A2S and Don't Starve Together is the full App ID when the server sends the 64-bit game ID, not the 16-bit field.
+- **Cover the new games and sources.** `GameId` gains `palworld`, `hell-let-loose`, `mordhau`, `insurgency`, and `day-of-infamy`, and `QuerySourceName` gains `palworld-info`, `palworld-metrics`, `palworld-players`, and `satisfactory-state`. Exhaustive maps over either need the new entries.
+- **Palworld needs its admin password.** `query({ game: "palworld", host, auth: { password } })`. Without `auth` it fails with `AUTH_REQUIRED` before any network work, and `auth` on a game that takes none is `INVALID_INPUT`. Never echo the input you pass to `query()` or `queryMany()` back to an untrusted caller, because it holds the credential.
+
 ### Changed
 
 - **Breaking:** a named A2S query fails with the new `WRONG_GAME` error code when the server advertises a different Steam App ID than the game's registry `steamAppId`, instead of returning the other game's data under the requested type. The comparison uses the full App ID when Info carries the 64-bit game ID and the low 16 bits otherwise; App ID 0, a zero 64-bit game ID, the 16-bit placeholder 65534, and the generic `a2s` profile are never checked. Player and Rules are not queried after a mismatch. `QueryError` gains `actualGame`, the registered game the server advertises when exactly one matches, and `QUERY_ERROR_GUIDANCE` gains a `WRONG_GAME` entry.
@@ -236,6 +249,7 @@ QueryHost records user-visible package changes in this file.
 
 - Public-address enforcement, DNS and SRV answer validation, global deadlines, operation budgets, byte and collection limits, and deterministic transport cleanup.
 
+[2.0.0]: https://github.com/xIGBClutchIx/queryhost/releases/tag/v2.0.0
 [1.13.0]: https://github.com/xIGBClutchIx/queryhost/releases/tag/v1.13.0
 [1.12.0]: https://github.com/xIGBClutchIx/queryhost/releases/tag/v1.12.0
 [1.11.0]: https://github.com/xIGBClutchIx/queryhost/releases/tag/v1.11.0
