@@ -5,6 +5,10 @@ import {
   type PalworldData,
   type PalworldPlayer,
   type PasswordAuth,
+  type HellLetLooseData,
+  type MordhauData,
+  type InsurgencyData,
+  type DayOfInfamyData,
   type TokenAuth,
   type SatisfactoryGameState,
   type GameAuthMap,
@@ -161,6 +165,10 @@ expectType<
     "vein",
     "avorion",
     "project-reclaimer",
+    "hell-let-loose",
+    "mordhau",
+    "insurgency",
+    "day-of-infamy",
   ]
 >(GAME_IDS);
 
@@ -613,6 +621,11 @@ expectType<ProjectReclaimerOdst | undefined>(dataMap["project-reclaimer"].odst);
 expectType<never>(rawDataMap["project-reclaimer"]);
 expectAssignable<SteamA2sData>(dataMap.vein);
 expectAssignable<SteamA2sData>(dataMap.avorion);
+expectType<HellLetLooseData>(dataMap["hell-let-loose"]);
+expectType<MordhauData>(dataMap.mordhau);
+expectType<InsurgencyData>(dataMap.insurgency);
+expectType<DayOfInfamyData>(dataMap["day-of-infamy"]);
+expectType<Promise<QueryResult<"day-of-infamy">>>(query({ game: "doi", host: "play.example.com" }));
 expectType<Readonly<Record<string, string>>>(rawDataMap.avorion.rules);
 expectAssignable<SteamA2sData>(dataMap["counter-strike-2"]);
 expectAssignable<SteamA2sData>(dataMap["garrys-mod"]);

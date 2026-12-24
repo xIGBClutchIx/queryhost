@@ -176,6 +176,10 @@ export const GAME_IDS: readonly [
   "vein",
   "avorion",
   "project-reclaimer",
+  "hell-let-loose",
+  "mordhau",
+  "insurgency",
+  "day-of-infamy",
 ] = Object.freeze([
   "a2s",
   "dont-starve-together",
@@ -221,6 +225,10 @@ export const GAME_IDS: readonly [
   "vein",
   "avorion",
   "project-reclaimer",
+  "hell-let-loose",
+  "mordhau",
+  "insurgency",
+  "day-of-infamy",
 ] as const);
 
 /** Accepted aliases keyed by their alternate spelling. Values always remain canonical IDs. */
@@ -285,6 +293,11 @@ export const GAME_ALIASES: GameAliasMap = Object.freeze({
   spaceengineers: "space-engineers",
   vrising: "v-rising",
   reclaimer: "project-reclaimer",
+  hll: "hell-let-loose",
+  hellletloose: "hell-let-loose",
+  insurgency2014: "insurgency",
+  doi: "day-of-infamy",
+  dayofinfamy: "day-of-infamy",
 });
 
 /** Steam A2S games whose Player and Rules answers depend on server configuration or build. */
@@ -858,6 +871,41 @@ export const GAME_REGISTRY: GameRegistry = freezeRegistry({
       resources: "unsupported",
       srv: "unsupported",
     },
+  },
+  "hell-let-loose": {
+    id: "hell-let-loose",
+    name: "Hell Let Loose",
+    protocol: "a2s",
+    steamAppId: 686_810,
+    defaultPort: 7_777,
+    defaultQueryPort: 7_778,
+    capabilities: STEAM_A2S_CAPABILITIES,
+  },
+  mordhau: {
+    id: "mordhau",
+    name: "Mordhau",
+    protocol: "a2s",
+    steamAppId: 629_760,
+    defaultPort: 7_777,
+    defaultQueryPort: 27_015,
+    queryPortStrategy: "fixed",
+    capabilities: STEAM_A2S_CAPABILITIES,
+  },
+  insurgency: {
+    id: "insurgency",
+    name: "Insurgency",
+    protocol: "a2s",
+    steamAppId: 222_880,
+    defaultPort: 27_015,
+    capabilities: STEAM_A2S_CAPABILITIES,
+  },
+  "day-of-infamy": {
+    id: "day-of-infamy",
+    name: "Day of Infamy",
+    protocol: "a2s",
+    steamAppId: 447_820,
+    defaultPort: 27_015,
+    capabilities: STEAM_A2S_CAPABILITIES,
   },
 });
 

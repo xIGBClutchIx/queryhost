@@ -10,6 +10,33 @@ async function fixture(): Promise<Uint8Array> {
   return Uint8Array.from(Buffer.from(text.replaceAll(/\s/gu, ""), "hex"));
 }
 
+/** Builds a single-page Rules reply whose metadata is escaped as DayZ sends it. */
+function singlePage(metadata: readonly number[]): Uint8Array {
+  const escaped = metadata.flatMap((byte): number[] =>
+    byte === 0x00
+      ? [0x01, 0x02]
+      : byte === 0x01
+        ? [0x01, 0x01]
+        : byte === 0xff
+          ? [0x01, 0x03]
+          : [byte],
+  );
+  return Uint8Array.from([
+    0xff,
+    0xff,
+    0xff,
+    0xff,
+    0x45,
+    0x01,
+    0x00,
+    0x01,
+    0x01,
+    0x00,
+    ...escaped,
+    0x00,
+  ]);
+}
+
 describe("DayZ Rules metadata", (): void => {
   it("reassembles escaped pages and keeps direct string rules separate", async (): Promise<void> => {
     const packet = parseDayZRulesPacket(await fixture());
@@ -46,5 +73,44 @@ describe("DayZ Rules metadata", (): void => {
     packet[secondPageIndex] = 3;
 
     expect(() => parseDayZRulesPacket(packet)).toThrow(A2sProtocolError);
+  });
+
+  it.each([
+    ["no DLC", [0x00, 0x00], []],
+    ["Livonia (0x01)", [0x01, 0x00], [0x11, 0x22, 0x33, 0x44]],
+    ["Sakhal (0x02)", [0x02, 0x00], [0xaa, 0xbb, 0xcc, 0xdd]],
+    ["both DLC maps", [0x03, 0x00], [0x11, 0x22, 0x33, 0x44, 0xaa, 0xbb, 0xcc, 0xdd]],
+  ] as const)("skips one DLC hash per set bit with %s", (_label, mask, hashes): void => {
+    const mod = [0x78, 0x56, 0x34, 0x12, 0x14, 0x04, 0x02, 0x01, 0x00, 0x03, 0x4d, 0x6f, 0x64];
+    const packet = parseDayZRulesPacket(
+      singlePage([
+        0x02,
+        0x00,
+        ...mask,
+        ...hashes,
+        0x01,
+        ...mod,
+        0x01,
+        0x04,
+        0x64,
+        0x61,
+        0x79,
+        0x7a,
+      ]),
+    );
+    if (packet.kind !== "data") {
+      throw new Error("Expected DayZ Rules data.");
+    }
+    expect(dayZRuleMetadata(packet.value)).toEqual({
+      protocol: 2,
+      mods: [{ name: "Mod", workshopId: "66052", hash: 0x12_34_56_78 }],
+      signatures: ["dayz"],
+    });
+  });
+
+  it("rejects a DLC mask whose hashes are missing", (): void => {
+    expect(() => parseDayZRulesPacket(singlePage([0x02, 0x00, 0x02, 0x00, 0x00, 0x00]))).toThrow(
+      A2sProtocolError,
+    );
   });
 });

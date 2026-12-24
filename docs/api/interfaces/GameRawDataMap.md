@@ -82,6 +82,12 @@ Associates implemented games with their untouched protocol payloads.
 
 ***
 
+### day-of-infamy
+
+> `readonly` **day-of-infamy**: [`A2sRawData`](A2sRawData.md)
+
+***
+
 ### dayz
 
 > `readonly` **dayz**: [`DayZRawData`](DayZRawData.md)
@@ -124,6 +130,12 @@ Associates implemented games with their untouched protocol payloads.
 
 ***
 
+### hell-let-loose
+
+> `readonly` **hell-let-loose**: [`A2sRawData`](A2sRawData.md)
+
+***
+
 ### humanitz
 
 > `readonly` **humanitz**: [`A2sRawData`](A2sRawData.md)
@@ -133,6 +145,12 @@ Associates implemented games with their untouched protocol payloads.
 ### icarus
 
 > `readonly` **icarus**: [`A2sRawData`](A2sRawData.md)
+
+***
+
+### insurgency
+
+> `readonly` **insurgency**: [`A2sRawData`](A2sRawData.md)
 
 ***
 
@@ -169,6 +187,12 @@ Associates implemented games with their untouched protocol payloads.
 ### minecraft-java
 
 > `readonly` **minecraft-java**: `never`
+
+***
+
+### mordhau
+
+> `readonly` **mordhau**: [`A2sRawData`](A2sRawData.md)
 
 ***
 

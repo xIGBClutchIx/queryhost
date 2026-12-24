@@ -21,6 +21,10 @@ const PORT_LAYOUTS = [
   ["insurgency-sandstorm", "sandstorm", 28_000, [27_131, 27_131, 3000]],
   ["vein", "vein", 7800, [7778, 7801, 3000]],
   ["avorion", "avorion", 28_000, [27_020, 27_020, 3000]],
+  ["hell-let-loose", "hll", 8000, [7778, 8001, 3000]],
+  ["mordhau", "mordhau", 8000, [27_015, 27_015, 3000]],
+  ["insurgency", "insurgency2014", 28_000, [27_015, 28_000, 3000]],
+  ["day-of-infamy", "doi", 28_000, [27_015, 28_000, 3000]],
 ] as const;
 
 describe.each(PORT_LAYOUTS)("%s game profile", (game, alias, customPort, expected): void => {

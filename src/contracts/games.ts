@@ -481,6 +481,18 @@ export interface VeinData extends SteamA2sData {}
 /** Avorion data collected from its Steam A2S query port. */
 export interface AvorionData extends SteamA2sData {}
 
+/** Hell Let Loose data collected from its Steam A2S query port. */
+export interface HellLetLooseData extends SteamA2sData {}
+
+/** Mordhau data collected from its Steam A2S query port. */
+export interface MordhauData extends SteamA2sData {}
+
+/** Insurgency data collected from its Steam A2S query port. */
+export interface InsurgencyData extends SteamA2sData {}
+
+/** Day of Infamy data collected from its Steam A2S query port. */
+export interface DayOfInfamyData extends SteamA2sData {}
+
 /** Normalized Minecraft message-of-the-day representations. */
 export interface MinecraftMotd {
   /** Formatting-free text suitable for logs and plain interfaces. */
